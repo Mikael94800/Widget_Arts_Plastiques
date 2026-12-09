@@ -1,7 +1,7 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="https://grist.numerique.gouv.fr/grist-plugin-api.js"></script><script src="vendor/xlsx.full.min.js"></script><title>Configuration annuelle V10</title><style>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="https://grist.numerique.gouv.fr/grist-plugin-api.js"></script><script src="vendor/xlsx.full.min.js"></script><title>Configuration annuelle V14</title><style>
 body{margin:0;background:#f4f6fa;color:#202938;font:14px/1.45 system-ui}header{background:white;padding:16px 20px;border-bottom:1px solid #dfe5ee}main{max-width:1150px;margin:auto;padding:18px}h1{font-size:20px;margin:0}h2{font-size:17px;margin:20px 0 10px}.sub,.muted{color:#667085;font-size:12px}.tabs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}button,a,input,select{font:inherit;border:1px solid #dfe5ee;border-radius:7px;padding:9px 11px;background:white;color:#202938}button{cursor:pointer;font-weight:650}button.primary{background:#3157a4;color:white;border-color:#3157a4}.tab{cursor:pointer}.panel{display:none}.panel.active{display:block}.card,.notice{background:white;border:1px solid #dfe5ee;border-radius:9px;padding:14px;margin:10px 0}.notice{color:#667085}.notice.success{color:#176c2c;background:#eef8f0;border-color:#a8d5b0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:4px}.field label{font-size:12px;color:#667085}input,select{width:100%;box-sizing:border-box}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.metric{font-size:26px;font-weight:750}.scroll{overflow:auto;border:1px solid #dfe5ee;border-radius:8px}table{border-collapse:collapse;width:100%;background:white}td,th{text-align:left;padding:8px;border-bottom:1px solid #dfe5ee;font-size:12px}th{background:#eef1f6}.hidden{display:none!important}.bar{height:12px;background:#dfe5ee;border-radius:8px;overflow:hidden}.bar>i{display:block;height:100%;background:#5279bd}.import-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0}.duplicate-check{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700;cursor:pointer;min-height:44px}.duplicate-check input{width:24px;height:24px;min-width:24px;margin:0;accent-color:#218838;cursor:pointer}.button-green{background:#218838;color:#fff;border-color:#218838;min-height:44px;padding:10px 18px}.button-green:hover{background:#176c2c}.button-red{background:#c62828;color:#fff;border-color:#c62828;min-height:44px;padding:10px 18px}.button-red:hover{background:#a51e1e}.button-green:disabled{opacity:.5;cursor:not-allowed}@media(max-width:600px){main{padding:12px}}
-</style></head><body><header><h1>Configurer une nouvelle année <span class="sub">· V13</span></h1><div class="sub">Cours, inscriptions et synthèses · Horaires séparés et choix automatiques</div><div class="tabs"><button class="tab" data-p="courses">Année et cours</button><button class="tab" data-p="import">Importer les inscriptions</button><a href="index.html">← Accueil</a></div></header><main><div class="row"><b>Année scolaire</b><select id="year"></select><button id="refresh">Actualiser</button><span id="conn" class="muted">Connexion…</span></div><div id="msg" class="notice">Chargement…</div>
-<section id="p-courses" class="panel active"><h2>Créer un cours</h2><div class="card"><div class="grid"><div class="field"><label>Année scolaire *</label><select id="courseYear" required></select></div><div class="field"><label>Lieu</label><input id="lieu"></div><div class="field"><label>Jour</label><select id="jour"><option value="">Choisir</option><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option><option>Samedi</option><option>Dimanche</option></select></div><div class="field"><label>Début de l’atelier</label><input id="debutAtelier" type="time" step="60" required><span class="muted">Saisie horaire ; enregistré en numérique (11,5 = 11h30).</span></div><div class="field"><label>Fin de l’atelier</label><input id="finAtelier" type="time" step="60" required><span class="muted">Saisie horaire ; enregistré en numérique (11,5 = 11h30).</span></div><div class="field"><label>Description (libellé unique)</label><input id="desc"></div><div class="field"><label>Date de début</label><input id="debut" type="date"></div><div class="field"><label>Date de fin</label><input id="fin" type="date"></div><div class="field"><label>Référence atelier (attribuée automatiquement)</label><input id="refatelier" readonly value="1"><span class="muted">Prochain numéro disponible pour cette année scolaire.</span></div><div class="field"><label>Enseignant</label><input id="enseignant"></div></div><div class="row"><button id="add" class="primary">Créer le cours</button></div></div><h2>Cours de l'année</h2><div id="courses" class="scroll"></div><div class="notice">La génération automatique des séances sera intégrée après validation du calendrier des cours. Les présences existantes ne seront jamais effacées.</div></section>
+</style></head><body><header><h1>Configurer une nouvelle année <span class="sub">· V14</span></h1><div class="sub">Cours, inscriptions et synthèses · Horaires séparés et choix automatiques</div><div class="tabs"><button class="tab" data-p="courses">Année et cours</button><button class="tab" data-p="import">Importer les inscriptions</button><a href="index.html">← Accueil</a></div></header><main><div class="row"><b>Année scolaire</b><select id="year"></select><button id="refresh">Actualiser</button><span id="conn" class="muted">Connexion…</span></div><div id="msg" class="notice">Chargement…</div>
+<section id="p-courses" class="panel active"><h2>Créer un cours</h2><div class="card"><div class="grid"><div class="field"><label>Année scolaire *</label><select id="courseYear" required></select></div><div class="field"><label>Lieu</label><input id="lieu"></div><div class="field"><label>Jour</label><select id="jour"><option value="">Choisir</option><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option><option>Samedi</option><option>Dimanche</option></select></div><div class="field"><label>Début de l’atelier</label><input id="debutAtelier" type="time" step="60" required><span class="muted">Saisie horaire ; enregistré en numérique (11,5 = 11h30).</span></div><div class="field"><label>Fin de l’atelier</label><input id="finAtelier" type="time" step="60" required><span class="muted">Saisie horaire ; enregistré en numérique (11,5 = 11h30).</span></div><div class="field"><label>Description (libellé unique)</label><input id="desc"></div><div class="field"><label>Date de début</label><input id="debut" type="date"></div><div class="field"><label>Date de fin</label><input id="fin" type="date"></div><div class="field"><label>Référence atelier (attribuée automatiquement)</label><input id="refatelier" readonly value="1"><span class="muted">Prochain numéro disponible pour cette année scolaire.</span></div><div class="field"><label>Enseignant</label><input id="enseignant"></div></div><div class="row"><button id="add" class="primary">Créer le cours</button></div></div><h2>Cours de l'année</h2><div id="courses" class="scroll"></div><div class="card"><h3>Planifier les séances</h3><p class="muted">Génère les séances de l’année sélectionnée, du 15 septembre au 10 juillet (ou dans les dates propres à chaque cours lorsqu’elles sont renseignées), en excluant les vacances scolaires de la zone C et les jours fériés nationaux. Les séances déjà présentes et les présences enregistrées sont conservées.</p><div class="row"><button id="generateSessions" class="primary">Générer / actualiser les séances</button><span id="sessionStatus" class="muted">Aucune génération lancée.</span></div></div></section>
 <section id="p-import" class="panel"><h2>Importer le fichier annuel</h2><div class="notice">Tu peux importer directement un fichier Excel (.xlsx ou .xls) ou un CSV. Pour Excel, le widget lit automatiquement la feuille Document_final si elle existe, sinon la première feuille. Les accents et caractères français sont pris en charge. Le fichier source n'est jamais modifié.</div><div class="card"><input id="file" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"><div id="map" class="grid"></div><div class="notice">Les colonnes RefAtelierDemande et RefAtelierAffecte du fichier source doivent contenir les numéros stables des ateliers déjà créés. Le widget les convertit en références Grist vers les ateliers de l'année sélectionnée.</div><div class="row"><button id="analyse" class="primary" disabled>Analyser le fichier</button></div></div><div id="report" class="notice hidden"></div><div id="preview" class="scroll hidden"></div><div class="import-actions"><label class="duplicate-check"><input type="checkbox" id="dup"> J'ai vérifié les doublons signalés</label><button id="import" class="button-green" disabled>Confirmer l'importation</button><button id="cancelImport" class="button-red" type="button">Annuler l'importation</button></div></section>
 </main>
 <script>
@@ -19,10 +19,11 @@ function nextRef(){let a=W.filter(w=>String(w.AnneeScolaire)===$("courseYear").v
 function renderCourses(){let a=W.filter(w=>String(w.AnneeScolaire)===$("year").value);$("refatelier").value=nextRef();$("courses").innerHTML=a.length?'<table><tr><th>Réf.</th><th>Description</th><th>Lieu</th><th>Jour</th><th>Début</th><th>Fin</th><th>Enseignant</th></tr>'+a.map(w=>'<tr><td>'+esc(w.RefAtelier)+'</td><td>'+esc(w.Description)+'</td><td>'+esc(w.LieuAtelier)+'</td><td>'+esc(w.JourAtelier)+'</td><td>'+esc(formatTime(w.DebutAtelier))+'</td><td>'+esc(formatTime(w.FinAtelier))+'</td><td>'+esc(w.Enseignant)+'</td></tr>').join("")+'</table>':'<div class="card">Aucun cours pour cette année.</div>'}
 function resetCourseForm(){["lieu","jour","debutAtelier","finAtelier","desc","debut","fin","enseignant"].forEach(id=>$(id).value="");renderCourses()}
 async function add(){
- let desc=$("desc").value.trim(),lieu=$("lieu").value.trim(),enseignant=$("enseignant").value.trim(),debutAtelier=timeToNumber($("debutAtelier").value),finAtelier=timeToNumber($("finAtelier").value),ref=nextRef();
+ let courseYear=$("courseYear").value,desc=$("desc").value.trim(),lieu=$("lieu").value.trim(),enseignant=$("enseignant").value.trim(),debutAtelier=timeToNumber($("debutAtelier").value),finAtelier=timeToNumber($("finAtelier").value),ref=nextRef();
  $("refatelier").value=ref;
- if(![...W].every(w=>String(w.AnneeScolaire)!==courseYear||Number(w.RefAtelier)!==ref))return say("La prochaine référence est déjà utilisée. Actualise les données puis réessaie.");
- let courseYear=$("courseYear").value;if(!courseYear)return say("L’année scolaire est obligatoire.");if(!lieu||!$("jour").value||!desc||debutAtelier===null||finAtelier===null)return say("Renseigne le lieu, le jour, la description et les deux horaires.");
+ if(!courseYear)return say("L’année scolaire est obligatoire.");
+ if(!W.every(w=>String(w.AnneeScolaire)!==courseYear||Number(w.RefAtelier)!==ref))return say("La prochaine référence est déjà utilisée. Actualise les données puis réessaie.");
+ if(!lieu||!$("jour").value||!desc||debutAtelier===null||finAtelier===null)return say("Renseigne le lieu, le jour, la description et les deux horaires.");
  if(finAtelier<=debutAtelier)return say("L'heure de fin doit être postérieure à l'heure de début.");
  if(W.some(w=>String(w.AnneeScolaire)===courseYear&&String(w.Description).toLowerCase()===desc.toLowerCase()))return say("Cette description existe déjà pour l'année.");
  let a=dateVal($("debut").value),b=dateVal($("fin").value);
@@ -46,6 +47,102 @@ async function add(){
   await load();resetCourseForm();say("✓ Cours créé avec succès (référence atelier "+ref+"). Tu peux saisir directement un nouveau cours.");$("msg").classList.add("success");
  }catch(e){say("Erreur : "+e.message)}
 }
+
+function dateKey(v){
+ if(v===null||v===undefined||v==="")return null;
+ if(typeof v==="number"&&Number.isFinite(v)){let ms=v>1000000000?v*1000:Date.UTC(1899,11,30)+v*86400000;return new Date(ms).toISOString().slice(0,10)}
+ let s=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+ let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+ let d=new Date(s);return Number.isNaN(d.getTime())?null:d.toISOString().slice(0,10)
+}
+function dateKeyFromIcs(value){
+ let s=String(value||"").trim();
+ if(/^\d{8}$/.test(s))return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8);
+ let m=s.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/);if(!m)return null;
+ if(m[7]==="Z"){let d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]));let p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);let o=Object.fromEntries(p.map(x=>[x.type,x.value]));return o.year+"-"+o.month+"-"+o.day}
+ return m[1]+"-"+m[2]+"-"+m[3]
+}
+function parseZoneCHolidays(ics){
+ let lines=ics.replace(/\r\n[ \t]/g,"").replace(/\n[ \t]/g,"").split(/\r?\n/),events=[],cur=null;
+ for(const line of lines){
+  if(line==="BEGIN:VEVENT"){cur={};continue}
+  if(line==="END:VEVENT"){if(cur)events.push(cur);cur=null;continue}
+  if(!cur)continue;
+  let m=line.match(/^(DTSTART|DTEND)(?:;[^:]*)?:(.+)$/);if(m)cur[m[1]]=m[2].trim();
+  if(line.startsWith("SUMMARY:"))cur.summary=line.slice(8).trim();
+ }
+ let days=new Set();
+ for(const e of events){
+  if(!/vacances|pont/i.test(e.summary||"")||!e.DTSTART)continue;
+  let a=dateKeyFromIcs(e.DTSTART),b=e.DTEND?dateKeyFromIcs(e.DTEND):null;if(!a)continue;
+  let end=b||addDays(a,1);if(end<=a)end=addDays(a,1);
+  for(let d=a;d<end;d=addDays(d,1))days.add(d);
+ }
+ return days
+}
+function addDays(key,n){let [y,m,d]=key.split("-").map(Number),x=new Date(Date.UTC(y,m-1,d+n));return x.toISOString().slice(0,10)}
+function easterSunday(year){
+ let a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+ return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0")
+}
+function nationalHolidays(year){
+ let easter=easterSunday(year),fixed=[year+"-01-01",year+"-05-01",year+"-05-08",year+"-07-14",year+"-08-15",year+"-11-01",year+"-11-11",year+"-12-25"];
+ return new Set([...fixed,addDays(easter,1),addDays(easter,39),addDays(easter,50)])
+}
+function weekdayNumber(day){
+ let map={dimanche:0,lundi:1,mardi:2,mercredi:3,jeudi:4,vendredi:5,samedi:6};return map[String(day||"").trim().toLowerCase()]??-1
+}
+function dateKeyToTimestamp(key){let [y,m,d]=key.split("-").map(Number);return Date.UTC(y,m-1,d)/1000}
+async function generateSessions(){
+ const btn=$("generateSessions"),status=$("sessionStatus"),year=$("year").value;
+ if(!year)return say("Sélectionne d'abord une année scolaire.");
+ const m=String(year).match(/^(\d{4})-(\d{4})$/);if(!m)return say("Format d'année scolaire non reconnu : "+year);
+ const startYear=Number(m[1]),annualStart=startYear+"-09-15",annualEnd=(startYear+1)+"-07-10";
+ const courses=W.filter(w=>String(w.AnneeScolaire)===year);
+ if(!courses.length){status.textContent="Aucun cours à planifier pour cette année.";return}
+ btn.disabled=true;status.textContent="Récupération du calendrier scolaire officiel…";
+ try{
+  const response=await fetch("https://fr.ftp.opendatasoft.com/openscol/fr-en-calendrier-scolaire/Zone-C.ics",{cache:"no-store"});
+  if(!response.ok)throw new Error("Le calendrier officiel de la zone C est indisponible (HTTP "+response.status+").");
+  const ics=await response.text(),schoolDays=parseZoneCHolidays(ics);
+  if(!schoolDays.size)throw new Error("Aucune période de vacances ou de pont n'a été reconnue dans le calendrier officiel. Aucune séance n'a été créée.");
+  const holidays=new Set([...nationalHolidays(startYear),...nationalHolidays(startYear+1)]);
+  const existingRows=rows(await grist.docApi.fetchTable("SEANCES_ARTS_PLASTIQUES"));
+  const existingKeys=new Set(existingRows.map(s=>{
+   let aid=Number(s.RefAtelier||s.Atelier),d=dateKey(s.DateSeance);
+   return d?String(s.AnneeScolaire)+"|"+aid+"|"+d:null
+  }).filter(Boolean));
+  let actions=[],skippedExisting=0,skippedInvalid=0,planned=0;
+  for(const w of courses){
+   const aid=Number(w.id),weekday=weekdayNumber(w.JourAtelier);
+   if(!Number.isFinite(aid)||weekday<0){skippedInvalid++;continue}
+   let from=dateKey(w.DateDebut)||annualStart,to=dateKey(w.DateFin)||annualEnd;
+   if(from<annualStart)from=annualStart;if(to>annualEnd)to=annualEnd;
+   if(!from||!to||to<from){skippedInvalid++;continue}
+   let cursor=from;
+   while(cursor<=to){
+    const [y,mo,da]=cursor.split("-").map(Number);
+    if(new Date(Date.UTC(y,mo-1,da)).getUTCDay()===weekday&&!schoolDays.has(cursor)&&!holidays.has(cursor)){
+     const key=year+"|"+aid+"|"+cursor;
+     if(existingKeys.has(key))skippedExisting++;
+     else{
+      actions.push(["AddRecord","SEANCES_ARTS_PLASTIQUES",null,{AnneeScolaire:year,Atelier:aid,RefAtelier:aid,DateSeance:dateKeyToTimestamp(cursor),EtatSeance:"Prévue"}]);
+      existingKeys.add(key);planned++;
+     }
+    }
+    cursor=addDays(cursor,1);
+   }
+  }
+  if(!planned){status.textContent="Aucune nouvelle séance à créer · "+skippedExisting+" déjà présentes · "+skippedInvalid+" cours incomplets.";return}
+  if(!confirm("Créer "+planned+" séance(s) pour "+courses.length+" cours de l'année "+year+" ?\n\n"+skippedExisting+" séance(s) déjà présentes seront conservées.\n"+skippedInvalid+" cours sans jour valide seront ignorés.\n\nAucune séance ni présence existante ne sera supprimée.")){status.textContent="Génération annulée. Aucune modification effectuée.";return}
+  status.textContent="Enregistrement de "+planned+" séances…";
+  for(let i=0;i<actions.length;i+=200)await grist.docApi.applyUserActions(actions.slice(i,i+200));
+  status.textContent=planned+" séance(s) ajoutée(s) · "+skippedExisting+" déjà présentes conservées · "+skippedInvalid+" cours incomplets ignorés.";
+  say("Planification terminée pour "+year+" : "+planned+" nouvelles séances ont été ajoutées. Les séances existantes et les présences sont conservées.");$("msg").classList.add("success");
+ }catch(e){status.textContent="Échec : "+e.message;say("Impossible de générer les séances : "+e.message)}
+ finally{btn.disabled=false}
+}
+
 function parseCSV(t){t=t.replace(/^\uFEFF/,"");let first=t.split(/\r?\n/)[0],d=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?";":",",out=[],r=[],c="",q=false;for(let i=0;i<t.length;i++){let x=t[i];if(q){if(x==='"'&&t[i+1]==='"'){c+='"';i++}else if(x==='"')q=false;else c+=x}else if(x==='"')q=true;else if(x===d){r.push(c);c=""}else if(x==="\n"){r.push(c.replace(/\r$/,""));if(r.some(v=>v.trim()))out.push(r);r=[];c=""}else c+=x}r.push(c);if(r.some(v=>v.trim()))out.push(r);return out}
 async function readImportFile(f){
 let ext=(f.name.split(".").pop()||"").toLowerCase();
@@ -63,6 +160,7 @@ else if(bytes[0]===254&&bytes[1]===255)text=new TextDecoder("utf-16be").decode(b
 else {try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes)}catch(_){text=new TextDecoder("windows-1252").decode(bytes)}}
 return {data:parseCSV(text),sheet:null};
 }
+$("generateSessions").onclick=generateSessions;
 $("file").onchange=async e=>{let f=e.target.files[0];if(!f)return;$("analyse").disabled=true;$("map").innerHTML="";say("Lecture du fichier…");try{let result=await readImportFile(f),a=result.data;if(!a.length||!a[0])throw new Error("Le fichier ne contient pas de ligne d'en-têtes.");headers=a[0].map(x=>String(x??"").replace(/^\\uFEFF/,"").trim());csv=a.slice(1).filter(r=>r.some(x=>String(x??"").trim()));if(!headers.some(Boolean)||!csv.length)throw new Error("Aucune donnée exploitable trouvée dans le fichier.");$("map").innerHTML=cols.map(c=>{let j=headers.findIndex(h=>norm(h)===norm(c));if(c==="NumeroFamille"&&j<0)j=headers.findIndex(h=>norm(h)==="numerofamilleconcerto");return '<div class="field"><label>'+c+(req.includes(c)?" *":"")+'</label><select data-col="'+c+'"><option value="">Ne pas importer</option>'+headers.map((h,i)=>'<option value="'+i+'" '+(i===j?"selected":"")+'>'+esc(h)+'</option>').join("")+'</select></div>'}).join("");$("analyse").disabled=false;$("report").classList.add("hidden");$("preview").classList.add("hidden");say(csv.length+" lignes lues"+(result.sheet?" - feuille : "+result.sheet:" - CSV")+" - "+headers.length+" colonnes détectées.")}catch(err){say("Impossible de lire ce fichier : "+err.message);$("analyse").disabled=true}};
 
 function cancelImport(){records=[];dups=0;errors=0;$("dup").checked=false;$("import").disabled=true;$("file").value="";$("analyse").disabled=true;$("map").innerHTML="";$("report").textContent="Importation annulée. Aucun dossier n'a été ajouté.";$("report").classList.remove("hidden");$("preview").innerHTML="";$("preview").classList.add("hidden");say("Importation annulée. Tu peux sélectionner un autre fichier.")}
