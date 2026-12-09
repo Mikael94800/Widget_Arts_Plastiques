@@ -35,7 +35,7 @@ La valeur est à renseigner chaque année dans la table des ateliers. Elle doit 
 
 - Création d'un cours avec choix obligatoire du `RefAtelier` (1 à 8) ; un même numéro ne peut être utilisé deux fois dans la même année.
 - Import CSV UTF-8 depuis Excel, avec association des colonnes sources.
-- Le fichier source comporte obligatoirement `RefAtelierDemande` et `RefAtelierAffecte`, avec les numéros 1 à 8.
+- Le fichier source comporte obligatoirement `RefAtelierDemande` et `RefAtelierAffecte`, avec les numéros 1 à 8 (0 ou cellule vide si aucun atelier).
 - Le widget convertit chaque numéro en identifiant de ligne Grist correspondant dans `ATELIERS_ARTS_PLASTIQUES` et renseigne directement les deux colonnes de référence.
 - Les colonnes de référence restent vides si aucune valeur n'est fournie ; aucun atelier n'est déduit d'un libellé.
 - Aperçu, contrôle des anomalies et détection de doublons avant toute écriture.
