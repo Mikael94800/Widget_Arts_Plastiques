@@ -14,9 +14,9 @@ Les deux pages doivent être ouvertes depuis le document Grist concerné (widget
 
 Les widgets partagent les quatre tables Grist existantes : `ATELIERS_ARTS_PLASTIQUES`, `INSCRIPTION_ARTS_PLASTIQUES`, `SEANCES_ARTS_PLASTIQUES` et `SUIVI_PRESENCE`.
 
-## Version V3 — identifiant stable RefAtelier
+## Version V4 — références Grist distinctes pour demande et affectation
 
-La colonne numérique `RefAtelier` doit exister dans les quatre tables. Elle porte une valeur de 1 à 8 et identifie le type d'atelier indépendamment de son intitulé ou de son horaire.
+Dans `ATELIERS_ARTS_PLASTIQUES`, `RefAtelier` est un numéro stable de 1 à 8. Dans `INSCRIPTION_ARTS_PLASTIQUES`, `RefAtelierDemande` et `RefAtelierAffecte` sont des colonnes de référence vers les lignes de cette table. Dans `SEANCES_ARTS_PLASTIQUES` et `SUIVI_PRESENCE`, `RefAtelier` est également une référence Grist vers `ATELIERS_ARTS_PLASTIQUES`.
 
 | RefAtelier | Atelier |
 |---:|---|
@@ -35,9 +35,9 @@ La valeur est à renseigner chaque année dans la table des ateliers. Elle doit 
 
 - Création d'un cours avec choix obligatoire du `RefAtelier` (1 à 8) ; un même numéro ne peut être utilisé deux fois dans la même année.
 - Import CSV UTF-8 depuis Excel, avec association des colonnes sources.
-- À l'import, chaque libellé d'atelier du fichier est associé à un `RefAtelier` parmi les cours de l'année. La correspondance exacte de description est proposée automatiquement lorsqu'elle existe ; elle peut être modifiée manuellement.
-- Les références Grist `AtelierDemande` et `AtelierAffecte` sont retrouvées à partir du `RefAtelier`, et non par comparaison directe des libellés.
-- Dans `INSCRIPTION_ARTS_PLASTIQUES`, `RefAtelier` représente l'atelier affecté (`AtelierAffecte`). Si l'élève n'est pas affecté, la valeur est 0.
+- Le fichier source comporte obligatoirement `RefAtelierDemande` et `RefAtelierAffecte`, avec les numéros 1 à 8.
+- Le widget convertit chaque numéro en identifiant de ligne Grist correspondant dans `ATELIERS_ARTS_PLASTIQUES` et renseigne directement les deux colonnes de référence.
+- Les colonnes de référence restent vides si aucune valeur n'est fournie ; aucun atelier n'est déduit d'un libellé.
 - Aperçu, contrôle des anomalies et détection de doublons avant toute écriture.
 - Les statuts Inscrit, En attente / Liste d'attente, Refusée, Annulation et Désistement sont conservés.
 - Synthèses par atelier : genre et distribution des âges.
@@ -45,8 +45,9 @@ La valeur est à renseigner chaque année dans la table des ateliers. Elle doit 
 ### Suivi des présences
 
 - Choix de l'année et de l'atelier par `RefAtelier`.
-- Les séances et les inscriptions sont rapprochées par ce même numéro, indépendamment des libellés.
-- À l'enregistrement, `RefAtelier` est également écrit dans `SUIVI_PRESENCE`.
+- Les séances, inscriptions et présences sont rapprochées par l'identifiant de ligne Grist de l'atelier référencé.
+- Les inscriptions sont filtrées à partir de `RefAtelierAffecte`.
+- À l'enregistrement, `RefAtelier` est écrit comme référence Grist dans `SUIVI_PRESENCE`.
 - Validation de l'appel, correction ultérieure et mise à jour des lignes existantes sans doublon.
 
 ## Points restant à développer
@@ -54,7 +55,7 @@ La valeur est à renseigner chaque année dans la table des ateliers. Elle doit 
 - Génération automatique des séances à partir des cours, en tenant compte des vacances scolaires de la zone C et des jours fériés.
 - Amélioration graphique de la pyramide des âges.
 - Prise en compte de l'identité de l'enseignant connecté pour limiter la liste de ses ateliers.
-- Import direct des fichiers Excel `.xlsx` (la V3 accepte le CSV UTF-8 exporté depuis Excel).
+- Import direct des fichiers Excel `.xlsx` (la V4 accepte le CSV UTF-8 exporté depuis Excel).
 
 ## Principes de sécurité
 
