@@ -90,3 +90,11 @@ Le lecteur Excel SheetJS Community Edition 0.20.3 est hébergé localement dans 
 - Lors de la création d'un cours, `RefAtelier` est attribuée automatiquement avec le prochain numéro disponible pour l'année scolaire sélectionnée (maximum existant + 1). Le numéro n'est plus choisi dans un menu.
 - Si un enseignant est saisi, le widget ajoute son nom aux choix de la colonne Grist `ATELIERS_ARTS_PLASTIQUES.Enseignant` lorsqu'il n'existe pas encore, puis enregistre le cours avec cette valeur. La colonne doit être configurée en Choix unique.
 - Le contrôle d'import des références d'ateliers accepte désormais tout numéro positif correspondant à un atelier existant pour l'année, et non plus uniquement les numéros 1 à 8.
+
+
+## V10 — Taux de remplissage et édition de la synthèse
+
+- La page Étude des publics affiche le taux de remplissage global et un tableau par atelier : inscrits, capacité d'accueil, places restantes et pourcentage de remplissage.
+- Les capacités sont lues dans `ATELIERS_ARTS_PLASTIQUES.CapaciteAccueil`. Une capacité vide ou nulle est signalée comme non renseignée et n'entre pas dans le calcul du taux global.
+- Le bouton « Éditer la synthèse (Word) » génère un document Word modifiable contenant les indicateurs globaux, le détail par atelier, la répartition par genre et la structure par âge.
+- Après création d'un cours, un message de succès apparaît et les champs du formulaire sont vidés pour permettre la saisie d'un autre cours. La référence automatique est recalculée.
