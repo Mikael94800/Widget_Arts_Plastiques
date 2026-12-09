@@ -78,3 +78,9 @@ Le lecteur Excel SheetJS Community Edition 0.20.3 est hébergé localement dans 
 ## Version V7 — correction du cache de la configuration
 - Le lien du portail vers `configuration.html` ajoute `?v=7` afin d'éviter de réutiliser une ancienne page conservée en cache.
 - La page de configuration affiche désormais V7. Les commandes de validation de l'import restent celles introduites en V6.
+
+
+## Version V8 — séparation de l'étude des publics
+- Le portail propose désormais trois espaces distincts : Configurer une année, Suivi des présences et Étude des publics.
+- Les synthèses d'effectifs, la répartition par genre et la structure par âge sont déplacées dans `etude-publics.html`.
+- La page de configuration est recentrée sur la création des cours et l'import des inscriptions.
