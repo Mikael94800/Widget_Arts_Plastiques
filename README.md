@@ -137,3 +137,11 @@ Le lecteur Excel SheetJS Community Edition 0.20.3 est hébergé localement dans 
 - Correction complémentaire : la validation de l'année scolaire du formulaire de création de cours intervient désormais avant les contrôles de référence.
 
 Source du calendrier scolaire : https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/ (jeu de données officiel du ministère, interrogé via son API ouverte).
+
+
+## V15 — Génération des séances d'un cours nouvellement créé
+
+- Après la création d'un cours, le formulaire active un bouton « Générer les séances » dédié à ce cours.
+- Ce bouton utilise les informations réellement enregistrées dans `ATELIERS_ARTS_PLASTIQUES` (année, jour, dates, référence Grist) et génère uniquement les séances de ce nouvel atelier.
+- Le bouton de génération annuelle V14 reste disponible pour planifier l'ensemble des cours de l'année sélectionnée.
+- Les deux modes utilisent la même logique de calendrier officiel zone C et jours fériés, et conservent les séances déjà présentes.
