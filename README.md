@@ -116,3 +116,11 @@ Le lecteur Excel SheetJS Community Edition 0.20.3 est hébergé localement dans 
 - À l'enregistrement, les horaires sont convertis en nombres décimaux dans `DebutAtelier` et `FinAtelier` : 11,5 correspond à 11h30 ; 11,25 à 11h15.
 - Le tableau des cours convertit les nombres en affichage français `11h30`. Il accepte aussi les anciennes valeurs textuelles `HH:MM` pour assurer la compatibilité avec les éventuelles données déjà enregistrées.
 - Les colonnes `LieuAtelier`, `Description` et `Enseignant` continuent d'ajouter automatiquement les nouvelles valeurs aux choix Grist, à condition d'être configurées en Choix unique.
+
+
+## V13 — Année scolaire obligatoire à la création d'un cours
+
+- Le formulaire de création de cours comporte désormais un champ dédié « Année scolaire », obligatoire.
+- La liste est alimentée avec les années présentes dans les tables et l'année scolaire courante ; elle est initialisée sur l'année du sélecteur général.
+- La référence atelier automatique, le contrôle d'unicité de la description et l'enregistrement du cours utilisent l'année choisie dans le formulaire.
+- Changer l'année scolaire générale synchronise le champ du formulaire ; changer l'année du formulaire recalcule la prochaine référence.
