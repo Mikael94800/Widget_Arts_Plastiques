@@ -108,3 +108,11 @@ Le lecteur Excel SheetJS Community Edition 0.20.3 est hébergé localement dans 
 - Les colonnes `LieuAtelier`, `Description` et `Enseignant` doivent être de type Choix unique. Toute nouvelle valeur saisie est ajoutée automatiquement à leurs choix Grist avant la création du cours.
 - L'étude des publics corrige le calcul du taux global : seules les inscriptions des ateliers dont la capacité est renseignée sont prises en compte dans le numérateur et le dénominateur.
 - Le fichier d'import des inscriptions ne modifie pas les horaires des ateliers : il importe uniquement les dossiers d'élèves et leurs références d'ateliers.
+
+
+## V12 — Horaires numériques avec affichage lisible
+
+- Les champs « Début de l’atelier » et « Fin de l’atelier » conservent une sélection horaire pratique dans le formulaire.
+- À l'enregistrement, les horaires sont convertis en nombres décimaux dans `DebutAtelier` et `FinAtelier` : 11,5 correspond à 11h30 ; 11,25 à 11h15.
+- Le tableau des cours convertit les nombres en affichage français `11h30`. Il accepte aussi les anciennes valeurs textuelles `HH:MM` pour assurer la compatibilité avec les éventuelles données déjà enregistrées.
+- Les colonnes `LieuAtelier`, `Description` et `Enseignant` continuent d'ajouter automatiquement les nouvelles valeurs aux choix Grist, à condition d'être configurées en Choix unique.
