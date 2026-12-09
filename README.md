@@ -84,3 +84,9 @@ Le lecteur Excel SheetJS Community Edition 0.20.3 est hébergé localement dans 
 - Le portail propose désormais trois espaces distincts : Configurer une année, Suivi des présences et Étude des publics.
 - Les synthèses d'effectifs, la répartition par genre et la structure par âge sont déplacées dans `etude-publics.html`.
 - La page de configuration est recentrée sur la création des cours et l'import des inscriptions.
+
+
+## V9 — Références et enseignants automatisés
+- Lors de la création d'un cours, `RefAtelier` est attribuée automatiquement avec le prochain numéro disponible pour l'année scolaire sélectionnée (maximum existant + 1). Le numéro n'est plus choisi dans un menu.
+- Si un enseignant est saisi, le widget ajoute son nom aux choix de la colonne Grist `ATELIERS_ARTS_PLASTIQUES.Enseignant` lorsqu'il n'existe pas encore, puis enregistre le cours avec cette valeur. La colonne doit être configurée en Choix unique.
+- Le contrôle d'import des références d'ateliers accepte désormais tout numéro positif correspondant à un atelier existant pour l'année, et non plus uniquement les numéros 1 à 8.
