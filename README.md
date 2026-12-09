@@ -73,3 +73,8 @@ Le lecteur Excel SheetJS Community Edition 0.20.3 est hébergé localement dans 
 - Les présences sont enregistrées seulement lors de la validation de la feuille d'appel.
 - Aucun CDN ni bibliothèque tierce ; seul le script officiel de l'API Grist est chargé.
 - Les fichiers importés sont traités dans le navigateur et ne sont pas envoyés vers un service externe.
+
+
+## Version V7 — correction du cache de la configuration
+- Le lien du portail vers `configuration.html` ajoute `?v=7` afin d'éviter de réutiliser une ancienne page conservée en cache.
+- La page de configuration affiche désormais V7. Les commandes de validation de l'import restent celles introduites en V6.
