@@ -8,42 +8,53 @@ Deux widgets autonomes pour le document Grist des ateliers d'arts plastiques.
 - Configuration annuelle : https://mikael94800.github.io/Widget_Arts_Plastiques/configuration.html
 - Suivi des présences : https://mikael94800.github.io/Widget_Arts_Plastiques/presences.html
 
-Les deux pages doivent être ouvertes depuis le document Grist concerné (widget personnalisé) pour disposer de l'accès aux tables. Le portail sert à choisir l'espace de travail.
+Les deux pages doivent être ouvertes depuis le document Grist concerné (widget personnalisé) pour disposer de l'accès aux tables.
 
 ## Tables utilisées
 
-Les widgets partagent les quatre tables Grist existantes, sans créer de table supplémentaire :
+Les widgets partagent les quatre tables Grist existantes : `ATELIERS_ARTS_PLASTIQUES`, `INSCRIPTION_ARTS_PLASTIQUES`, `SEANCES_ARTS_PLASTIQUES` et `SUIVI_PRESENCE`.
 
-- `ATELIERS_ARTS_PLASTIQUES`
-- `INSCRIPTION_ARTS_PLASTIQUES`
-- `SEANCES_ARTS_PLASTIQUES`
-- `SUIVI_PRESENCE`
+## Version V3 — identifiant stable RefAtelier
 
-## Version V2 — première séparation des usages
+La colonne numérique `RefAtelier` doit exister dans les quatre tables. Elle porte une valeur de 1 à 8 et identifie le type d'atelier indépendamment de son intitulé ou de son horaire.
+
+| RefAtelier | Atelier |
+|---:|---|
+| 1 | Mardi 17H-19H 7>9 ans |
+| 2 | Mercredi 10h-11H30 4>9 ans |
+| 3 | Mercredi 10h30-12h 4>6 ans |
+| 4 | Mercredi 13H30-15H30 7>11 ans |
+| 5 | Mercredi 15h30-17H30 12>17 ans |
+| 6 | Samedi 10h30-12h30 9>11 ans |
+| 7 | Samedi 13H30-15H30 12>17 ans |
+| 8 | Samedi 15H30-17h30 Adulte |
+
+La valeur est à renseigner chaque année dans la table des ateliers. Elle doit rester associée au même type d'atelier, même si sa description évolue.
 
 ### Configuration annuelle
 
-- Création d'un cours dans `ATELIERS_ARTS_PLASTIQUES`, pour l'année sélectionnée.
-- Affichage des cours existants.
-- Import des inscriptions depuis un fichier CSV UTF-8 exporté depuis Excel ; correspondance des colonnes à vérifier avant import.
-- Résolution des références d'ateliers à partir de la colonne `Description` de la table des ateliers.
-- Prévisualisation, contrôle des anomalies et signalement des doublons probables avant toute écriture.
-- Conservation des statuts Inscrit, En attente / Liste d'attente, Refusée, Annulation et Désistement.
-- Statistiques sur les élèves inscrits et affectés : genre et distribution des âges.
+- Création d'un cours avec choix obligatoire du `RefAtelier` (1 à 8) ; un même numéro ne peut être utilisé deux fois dans la même année.
+- Import CSV UTF-8 depuis Excel, avec association des colonnes sources.
+- À l'import, chaque libellé d'atelier du fichier est associé à un `RefAtelier` parmi les cours de l'année. La correspondance exacte de description est proposée automatiquement lorsqu'elle existe ; elle peut être modifiée manuellement.
+- Les références Grist `AtelierDemande` et `AtelierAffecte` sont retrouvées à partir du `RefAtelier`, et non par comparaison directe des libellés.
+- Dans `INSCRIPTION_ARTS_PLASTIQUES`, `RefAtelier` représente l'atelier affecté (`AtelierAffecte`). Si l'élève n'est pas affecté, la valeur est 0.
+- Aperçu, contrôle des anomalies et détection de doublons avant toute écriture.
+- Les statuts Inscrit, En attente / Liste d'attente, Refusée, Annulation et Désistement sont conservés.
+- Synthèses par atelier : genre et distribution des âges.
 
 ### Suivi des présences
 
-- Choix de l'année, de l'atelier et d'une séance déjà présente dans `SEANCES_ARTS_PLASTIQUES`.
-- Liste des élèves ayant le statut « Inscrit » et affectés à l'atelier.
-- Validation de l'appel : création des lignes manquantes et mise à jour des lignes existantes.
-- La séance passe à « Réalisée » après validation ; les corrections ultérieures ne créent pas de doublons.
+- Choix de l'année et de l'atelier par `RefAtelier`.
+- Les séances et les inscriptions sont rapprochées par ce même numéro, indépendamment des libellés.
+- À l'enregistrement, `RefAtelier` est également écrit dans `SUIVI_PRESENCE`.
+- Validation de l'appel, correction ultérieure et mise à jour des lignes existantes sans doublon.
 
 ## Points restant à développer
 
 - Génération automatique des séances à partir des cours, en tenant compte des vacances scolaires de la zone C et des jours fériés.
-- Amélioration des statistiques et présentation de la pyramide des âges.
+- Amélioration graphique de la pyramide des âges.
 - Prise en compte de l'identité de l'enseignant connecté pour limiter la liste de ses ateliers.
-- Import direct des fichiers Excel `.xlsx` (la V2 accepte le CSV UTF-8 exporté depuis Excel).
+- Import direct des fichiers Excel `.xlsx` (la V3 accepte le CSV UTF-8 exporté depuis Excel).
 
 ## Principes de sécurité
 
@@ -53,7 +64,3 @@ Les widgets partagent les quatre tables Grist existantes, sans créer de table s
 - Les présences sont enregistrées seulement lors de la validation de la feuille d'appel.
 - Aucun CDN ni bibliothèque tierce ; seul le script officiel de l'API Grist est chargé.
 - Les fichiers importés sont traités dans le navigateur et ne sont pas envoyés vers un service externe.
-
-## Schéma de données
-
-Le widget utilise les colonnes convenues dans les quatre tables existantes. Pour `SUIVI_PRESENCE`, les colonnes `NOM` et `PRENOM` sont toutes deux des références vers `INSCRIPTION_ARTS_PLASTIQUES`.
