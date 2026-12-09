@@ -14,7 +14,7 @@ Les deux pages doivent être ouvertes depuis le document Grist concerné (widget
 
 Les widgets partagent les quatre tables Grist existantes : `ATELIERS_ARTS_PLASTIQUES`, `INSCRIPTION_ARTS_PLASTIQUES`, `SEANCES_ARTS_PLASTIQUES` et `SUIVI_PRESENCE`.
 
-## Version V4 — références Grist distinctes pour demande et affectation
+## Version V5 — import Excel natif et encodages français
 
 Dans `ATELIERS_ARTS_PLASTIQUES`, `RefAtelier` est un numéro stable de 1 à 8. Dans `INSCRIPTION_ARTS_PLASTIQUES`, `RefAtelierDemande` et `RefAtelierAffecte` sont des colonnes de référence vers les lignes de cette table. Dans `SEANCES_ARTS_PLASTIQUES` et `SUIVI_PRESENCE`, `RefAtelier` est également une référence Grist vers `ATELIERS_ARTS_PLASTIQUES`.
 
@@ -34,7 +34,7 @@ La valeur est à renseigner chaque année dans la table des ateliers. Elle doit 
 ### Configuration annuelle
 
 - Création d'un cours avec choix obligatoire du `RefAtelier` (1 à 8) ; un même numéro ne peut être utilisé deux fois dans la même année.
-- Import CSV UTF-8 depuis Excel, avec association des colonnes sources.
+- Import direct des fichiers Excel `.xlsx` et `.xls`, ou CSV UTF-8 / Windows-1252 / UTF-16, avec association des colonnes sources.
 - Le fichier source comporte obligatoirement `RefAtelierDemande` et `RefAtelierAffecte`, avec les numéros 1 à 8 (0 ou cellule vide si aucun atelier).
 - Le widget convertit chaque numéro en identifiant de ligne Grist correspondant dans `ATELIERS_ARTS_PLASTIQUES` et renseigne directement les deux colonnes de référence.
 - Les colonnes de référence restent vides si aucune valeur n'est fournie ; aucun atelier n'est déduit d'un libellé.
@@ -55,7 +55,9 @@ La valeur est à renseigner chaque année dans la table des ateliers. Elle doit 
 - Génération automatique des séances à partir des cours, en tenant compte des vacances scolaires de la zone C et des jours fériés.
 - Amélioration graphique de la pyramide des âges.
 - Prise en compte de l'identité de l'enseignant connecté pour limiter la liste de ses ateliers.
-- Import direct des fichiers Excel `.xlsx` (la V4 accepte le CSV UTF-8 exporté depuis Excel).
+- Import direct des fichiers Excel `.xlsx` (la V5 accepte les classeurs Excel et les CSV avec détection d'encodage.).
+
+Le lecteur Excel SheetJS Community Edition 0.20.3 est hébergé localement dans `vendor/xlsx.full.min.js` (licence Apache-2.0 dans `vendor/SHEETJS-LICENSE.txt`). Aucun CDN tiers n'est utilisé.
 
 ## Principes de sécurité
 
