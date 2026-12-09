@@ -130,10 +130,10 @@ Le lecteur Excel SheetJS Community Edition 0.20.3 est hébergé localement dans 
 
 - La configuration annuelle propose un bouton explicite « Générer / actualiser les séances » pour l'année sélectionnée.
 - Les séances sont générées à partir des cours de l'année, du jour de la semaine et des dates propres au cours lorsqu'elles sont renseignées. À défaut, la période retenue va du 15 septembre au 10 juillet.
-- Les vacances et ponts sont lus dans le calendrier officiel de la zone C publié par le ministère via le jeu de données ouvert « Le calendrier scolaire » ; les jours fériés nationaux sont également exclus.
+- Les vacances et ponts sont lus en direct dans l’API du jeu de données officiel « Le calendrier scolaire » du ministère, filtrée sur la zone C et l’année scolaire sélectionnée ; les jours fériés nationaux sont également exclus.
 - Chaque séance est créée dans `SEANCES_ARTS_PLASTIQUES` avec `AnneeScolaire`, les références d'atelier, `DateSeance` et l'état initial « Prévue ».
 - La génération est incrémentale : les séances déjà présentes pour le même atelier et la même date sont ignorées. Aucune séance ni présence existante n'est supprimée ou remplacée.
 - La génération demande une confirmation avant toute écriture et indique le nombre de séances ajoutées, déjà présentes ou ignorées.
 - Correction complémentaire : la validation de l'année scolaire du formulaire de création de cours intervient désormais avant les contrôles de référence.
 
-Source du calendrier scolaire : https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/ (calendrier officiel, fichier iCal Zone-C).
+Source du calendrier scolaire : https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/ (jeu de données officiel du ministère, interrogé via son API ouverte).
