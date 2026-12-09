@@ -98,3 +98,13 @@ Le lecteur Excel SheetJS Community Edition 0.20.3 est hébergé localement dans 
 - Les capacités sont lues dans `ATELIERS_ARTS_PLASTIQUES.CapaciteAccueil`. Une capacité vide ou nulle est signalée comme non renseignée et n'entre pas dans le calcul du taux global.
 - Le bouton « Éditer la synthèse (Word) » génère un document Word modifiable contenant les indicateurs globaux, le détail par atelier, la répartition par genre et la structure par âge.
 - Après création d'un cours, un message de succès apparaît et les champs du formulaire sont vidés pour permettre la saisie d'un autre cours. La référence automatique est recalculée.
+
+
+## V11 — Horaires séparés et choix automatiques
+
+- Le formulaire de création d'un atelier utilise deux sélecteurs horaires : `DebutAtelier` et `FinAtelier`.
+- Les valeurs sont enregistrées au format `HH:MM`. Les colonnes Grist `DebutAtelier` et `FinAtelier` doivent être de type Texte.
+- La fin doit être postérieure au début. Le tableau des cours affiche séparément les deux horaires.
+- Les colonnes `LieuAtelier`, `Description` et `Enseignant` doivent être de type Choix unique. Toute nouvelle valeur saisie est ajoutée automatiquement à leurs choix Grist avant la création du cours.
+- L'étude des publics corrige le calcul du taux global : seules les inscriptions des ateliers dont la capacité est renseignée sont prises en compte dans le numérateur et le dénominateur.
+- Le fichier d'import des inscriptions ne modifie pas les horaires des ateliers : il importe uniquement les dossiers d'élèves et leurs références d'ateliers.
