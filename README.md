@@ -1,53 +1,59 @@
 # Widget Arts plastiques
 
-Widget autonome pour Grist, destiné à gérer les inscriptions, le calendrier des séances et le suivi des présences aux ateliers d'arts plastiques.
+Deux widgets autonomes pour le document Grist des ateliers d'arts plastiques.
 
-## Périmètre
+## Accès
 
-Le widget utilise les quatre tables Grist existantes :
+- Portail : https://mikael94800.github.io/Widget_Arts_Plastiques/
+- Configuration annuelle : https://mikael94800.github.io/Widget_Arts_Plastiques/configuration.html
+- Suivi des présences : https://mikael94800.github.io/Widget_Arts_Plastiques/presences.html
 
-- `ATELIERS_ARTS_PLASTIQUES` : référentiel existant, en lecture seule. Le widget ne crée ni ne modifie les ateliers.
-- `INSCRIPTION_ARTS_PLASTIQUES` : import et gestion des inscriptions.
-- `SEANCES_ARTS_PLASTIQUES` : génération et gestion du calendrier.
-- `SUIVI_PRESENCE` : suivi des présences par élève et par séance.
+Les deux pages doivent être ouvertes depuis le document Grist concerné (widget personnalisé) pour disposer de l'accès aux tables. Le portail sert à choisir l'espace de travail.
 
-## Modules
+## Tables utilisées
 
-1. **Inscriptions** : import Excel de la feuille `Document_final` uniquement, aperçu et contrôle avant validation, détection des doublons, gestion des statuts et affectation à un atelier différent de l'atelier demandé si nécessaire.
-2. **Calendrier** : génération des séances à partir des ateliers existants, hors vacances scolaires de la zone C et jours fériés, gestion des séances prévues/réalisées/annulées.
-3. **Présences** : feuille d'appel par atelier et séance, validation de l'appel, correction ultérieure et conservation de l'historique.
+Les widgets partagent les quatre tables Grist existantes, sans créer de table supplémentaire :
 
-## Principes de sécurité des données
+- `ATELIERS_ARTS_PLASTIQUES`
+- `INSCRIPTION_ARTS_PLASTIQUES`
+- `SEANCES_ARTS_PLASTIQUES`
+- `SUIVI_PRESENCE`
 
-- Sélection de l'année scolaire ; affichage de l'année courante par défaut.
-- Aucune suppression des données des années précédentes.
-- Contrôle des doublons avant toute création.
-- Une seule ligne de suivi par élève et par séance.
-- Une séance dont l'appel n'a pas été validé doit rester distincte d'une séance avec des absences.
-- Les actualisations du calendrier ne doivent jamais effacer les présences enregistrées.
-- Toute importation doit être précédée d'un aperçu et d'une validation explicite.
+## Version V2 — première séparation des usages
 
-## Contraintes techniques
+### Configuration annuelle
 
-- Widget HTML autonome pour Grist.
-- Aucun CDN ni bibliothèque chargée depuis un service tiers.
-- Utilisation de l'API du widget Grist pour lire et écrire dans le document courant.
-- Les fichiers de données importés ne doivent pas être envoyés vers un service externe.
+- Création d'un cours dans `ATELIERS_ARTS_PLASTIQUES`, pour l'année sélectionnée.
+- Affichage des cours existants.
+- Import des inscriptions depuis un fichier CSV UTF-8 exporté depuis Excel ; correspondance des colonnes à vérifier avant import.
+- Résolution des références d'ateliers à partir de la colonne `Description` de la table des ateliers.
+- Prévisualisation, contrôle des anomalies et signalement des doublons probables avant toute écriture.
+- Conservation des statuts Inscrit, En attente / Liste d'attente, Refusée, Annulation et Désistement.
+- Statistiques sur les élèves inscrits et affectés : genre et distribution des âges.
 
-## Schéma de données retenu
+### Suivi des présences
 
-### ATELIERS_ARTS_PLASTIQUES
-`AnneeScolaire`, `LieuAtelier`, `JourAtelier`, `Horaires`, `DateDebut`, `DateFin`, `Description`, `Enseignant`.
+- Choix de l'année, de l'atelier et d'une séance déjà présente dans `SEANCES_ARTS_PLASTIQUES`.
+- Liste des élèves ayant le statut « Inscrit » et affectés à l'atelier.
+- Validation de l'appel : création des lignes manquantes et mise à jour des lignes existantes.
+- La séance passe à « Réalisée » après validation ; les corrections ultérieures ne créent pas de doublons.
 
-### INSCRIPTION_ARTS_PLASTIQUES
-`AnneeScolaire`, `NOM`, `PRENOM`, `Genre`, `DateNaissance`, `AgeInscription`, `DateDemande`, `DateInscription`, `AtelierDemande`, `AtelierAffecte`, `StatutInscription`, `Commentaire`, `Telephone_Principal`, `Telephones_Secondaires`, `EMAIL_PRINCIPAL`, `EMAILS_SECONDAIRES`, `PremierCours`, `Tarif`, `Ville`, `NumeroFamille`, `AncienEleve`.
+## Points restant à développer
 
-### SEANCES_ARTS_PLASTIQUES
-`AnneeScolaire`, `Atelier`, `DateSeance`, `EtatSeance` (Prévue, Réalisée, Annulée).
+- Génération automatique des séances à partir des cours, en tenant compte des vacances scolaires de la zone C et des jours fériés.
+- Amélioration des statistiques et présentation de la pyramide des âges.
+- Prise en compte de l'identité de l'enseignant connecté pour limiter la liste de ses ateliers.
+- Import direct des fichiers Excel `.xlsx` (la V2 accepte le CSV UTF-8 exporté depuis Excel).
 
-### SUIVI_PRESENCE
-`AnneeScolaire`, `NOM` (référence à INSCRIPTION_ARTS_PLASTIQUES), `PRENOM` (référence à INSCRIPTION_ARTS_PLASTIQUES), `Atelier`, `Seance`, `Presence`.
+## Principes de sécurité
 
-## État du développement
+- Aucun effacement de données historiques.
+- Aucun remplacement silencieux d'inscriptions existantes.
+- Les doublons probables sont signalés ; aucune fusion automatique.
+- Les présences sont enregistrées seulement lors de la validation de la feuille d'appel.
+- Aucun CDN ni bibliothèque tierce ; seul le script officiel de l'API Grist est chargé.
+- Les fichiers importés sont traités dans le navigateur et ne sont pas envoyés vers un service externe.
 
-Cahier des charges fonctionnel validé. Le développement du fichier principal `index.html` vient ensuite.
+## Schéma de données
+
+Le widget utilise les colonnes convenues dans les quatre tables existantes. Pour `SUIVI_PRESENCE`, les colonnes `NOM` et `PRENOM` sont toutes deux des références vers `INSCRIPTION_ARTS_PLASTIQUES`.
