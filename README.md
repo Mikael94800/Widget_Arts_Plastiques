@@ -14,6 +14,12 @@ Les deux pages doivent être ouvertes depuis le document Grist concerné (widget
 
 Les widgets partagent les quatre tables Grist existantes : `ATELIERS_ARTS_PLASTIQUES`, `INSCRIPTION_ARTS_PLASTIQUES`, `SEANCES_ARTS_PLASTIQUES` et `SUIVI_PRESENCE`.
 
+## Version V6 — commandes de validation de l'import
+
+- Case « J'ai vérifié les doublons signalés » agrandie et alignée avec les boutons d'action.
+- Bouton « Confirmer l'importation » en vert.
+- Bouton « Annuler l'importation » en rouge : abandonne la préparation en cours, vide la prévisualisation et réinitialise le choix du fichier sans ajouter de dossier dans Grist.
+
 ## Version V5 — import Excel natif et encodages français
 
 Dans `ATELIERS_ARTS_PLASTIQUES`, `RefAtelier` est un numéro stable de 1 à 8. Dans `INSCRIPTION_ARTS_PLASTIQUES`, `RefAtelierDemande` et `RefAtelierAffecte` sont des colonnes de référence vers les lignes de cette table. Dans `SEANCES_ARTS_PLASTIQUES` et `SUIVI_PRESENCE`, `RefAtelier` est également une référence Grist vers `ATELIERS_ARTS_PLASTIQUES`.
