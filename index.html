@@ -108,6 +108,7 @@ const TABLES = {
  SUIVI_PRESENCE: ["AnneeScolaire","NOM","PRENOM","Atelier","Seance","Presence"]
 };
 const data = {};
+const dataMeta = {};
 const $ = id => document.getElementById(id);
 function currentSchoolYear(){
  const d=new Date(); const y=d.getFullYear(); return (d.getMonth()>=8?y:y-1)+"-"+(d.getMonth()>=8?y+1:y);
@@ -127,12 +128,17 @@ function renderStatus(rows){
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderSchema(){
  const names=Object.keys(TABLES);
- $("schemaTable").innerHTML="<table><thead><tr><th>Table</th><th>État</th><th>Colonnes</th></tr></thead><tbody>"+names.map(name=>{
-  const t=data[name]; const missing=t?TABLES[name].filter(c=>!Object.prototype.hasOwnProperty.call(t,c)):[];
+ $("schemaTable").innerHTML="<table><thead><tr><th>Table</th><th>État</th><th>Colonnes attendues manquantes</th><th>Colonnes réellement renvoyées par Grist</th></tr></thead><tbody>"+names.map(name=>{
+  const t=data[name]; const meta=dataMeta[name]||{};
+  const detected=meta.detectedColumns||[];
+  const missing=t?TABLES[name].filter(c=>!detected.includes(c)):[];
   const ok=!!t&&missing.length===0;
-  const detail=!t?"Table inaccessible ou absente":missing.length?"Colonnes manquantes : "+missing.join(", "):TABLES[name].length+" colonnes vérifiées";
-  return "<tr><td><strong>"+escapeHtml(name)+"</strong></td><td><span class='tag "+(ok?"ok":"missing")+"'>"+(ok?"Conforme":"À vérifier")+"</span></td><td>"+escapeHtml(detail)+"</td></tr>";
- }).join("")+"</tbody></table>";
+  const detail=!t?"Table inaccessible ou absente":missing.length?"Manquantes : "+missing.join(", "):TABLES[name].length+" colonnes vérifiées";
+  const shape=meta.shape||"Réponse non disponible";
+  const found=detected.length?detected.join(", "):"Aucun nom de colonne détecté";
+  const extra="<div class='small'>Format reçu : "+escapeHtml(shape)+" · Lignes : "+escapeHtml(String(meta.rowCount??"inconnu"))+"</div><code style='white-space:normal;overflow-wrap:anywhere'>"+escapeHtml(found)+"</code>";
+  return "<tr><td><strong>"+escapeHtml(name)+"</strong></td><td><span class='tag "+(ok?"ok":"missing")+"'>"+(ok?"Conforme":"À vérifier")+"</span></td><td>"+escapeHtml(detail)+"</td><td>"+extra+"</td></tr>";
+ }).join("")+"</tbody></table><div class='notice info' style='margin-top:12px'>Diagnostic technique : seuls les noms de colonnes et le nombre de lignes sont affichés. Aucune valeur personnelle des dossiers n’est affichée.</div>";
 }
 function render(){
  const year=$("yearSelect").value;
@@ -152,9 +158,29 @@ function render(){
 }
 async function loadTable(name){
  const raw=await grist.docApi.fetchTable(name);
- const cols=Object.keys(raw||{}); const n=cols.length?raw[cols[0]].length:0;
- const rows=[];
- for(let i=0;i<n;i++){const row={};cols.forEach(c=>row[c]=raw[c][i]);rows.push(row);}
+ let rows=[], detectedColumns=[], shape=Array.isArray(raw)?"tableau de lignes":(raw&&typeof raw==="object"?"objet":"type "+typeof raw);
+ if(Array.isArray(raw)){
+  rows=raw;
+  detectedColumns=raw.length&&raw[0]&&typeof raw[0]==="object"?Object.keys(raw[0]):[];
+ }else if(raw&&typeof raw==="object"){
+  const keys=Object.keys(raw);
+  const arrayKeys=keys.filter(k=>Array.isArray(raw[k]));
+  detectedColumns=arrayKeys;
+  if(arrayKeys.length){
+   const n=Math.max(...arrayKeys.map(k=>raw[k].length));
+   for(let i=0;i<n;i++){const row={};arrayKeys.forEach(k=>row[k]=raw[k][i]);rows.push(row);}
+   shape="objet de colonnes ("+arrayKeys.length+" tableaux sur "+keys.length+" propriétés)";
+  }else{
+   const nested=keys.find(k=>raw[k]&&typeof raw[k]==="object"&&!Array.isArray(raw[k]));
+   if(nested){
+    detectedColumns=Object.keys(raw[nested]);
+    shape="objet imbriqué sous « "+nested+" »";
+   }else{
+    shape="objet sans colonnes sous forme de tableaux";
+   }
+  }
+ }
+ dataMeta[name]={shape,rowCount:rows.length,detectedColumns};
  data[name]=rows;
 }
 async function refresh(){
@@ -175,7 +201,7 @@ async function refresh(){
  $("connection").className=missing.length?"error":"ok";
  if(failures.length)setMessage("Certaines tables n’ont pas pu être lues. Vérifie leur nom et les droits d’accès.\n"+failures.join("\n"),"warn");
  else {
-  const issues=Object.keys(TABLES).filter(n=>TABLES[n].some(c=>!Object.prototype.hasOwnProperty.call(data[n],c)));
+  const issues=Object.keys(TABLES).filter(n=>TABLES[n].some(c=>!(dataMeta[n]?.detectedColumns||[]).includes(c)));
   if(issues.length)setMessage("Connexion établie. Certaines colonnes attendues sont absentes : consulte l’onglet Configuration. Aucune donnée n’a été modifiée.","warn");
   else setMessage("Connexion établie : les quatre tables et leurs colonnes attendues sont accessibles. Lecture seule pour cette première étape ; aucune donnée n’a été modifiée.","info");
  }
