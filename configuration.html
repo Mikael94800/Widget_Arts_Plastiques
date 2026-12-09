@@ -55,26 +55,16 @@ function dateKey(v){
  let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
  let d=new Date(s);return Number.isNaN(d.getTime())?null:d.toISOString().slice(0,10)
 }
-function dateKeyFromIcs(value){
- let s=String(value||"").trim();
- if(/^\d{8}$/.test(s))return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8);
- let m=s.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/);if(!m)return null;
- if(m[7]==="Z"){let d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]));let p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);let o=Object.fromEntries(p.map(x=>[x.type,x.value]));return o.year+"-"+o.month+"-"+o.day}
- return m[1]+"-"+m[2]+"-"+m[3]
+function dateKeyInParis(value){
+ if(!value)return null;let d=new Date(value);if(Number.isNaN(d.getTime()))return null;
+ let p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d),o=Object.fromEntries(p.map(x=>[x.type,x.value]));
+ return o.year+"-"+o.month+"-"+o.day
 }
-function parseZoneCHolidays(ics){
- let lines=ics.replace(/\r\n[ \t]/g,"").replace(/\n[ \t]/g,"").split(/\r?\n/),events=[],cur=null;
- for(const line of lines){
-  if(line==="BEGIN:VEVENT"){cur={};continue}
-  if(line==="END:VEVENT"){if(cur)events.push(cur);cur=null;continue}
-  if(!cur)continue;
-  let m=line.match(/^(DTSTART|DTEND)(?:;[^:]*)?:(.+)$/);if(m)cur[m[1]]=m[2].trim();
-  if(line.startsWith("SUMMARY:"))cur.summary=line.slice(8).trim();
- }
+function parseZoneCHolidays(records){
  let days=new Set();
- for(const e of events){
-  if(!/vacances|pont/i.test(e.summary||"")||!e.DTSTART)continue;
-  let a=dateKeyFromIcs(e.DTSTART),b=e.DTEND?dateKeyFromIcs(e.DTEND):null;if(!a)continue;
+ for(const e of records||[]){
+  if(!/vacances|pont/i.test(String(e.description||"")))continue;
+  let a=dateKeyInParis(e.start_date),b=dateKeyInParis(e.end_date);if(!a)continue;
   let end=b||addDays(a,1);if(end<=a)end=addDays(a,1);
   for(let d=a;d<end;d=addDays(d,1))days.add(d);
  }
@@ -102,10 +92,12 @@ async function generateSessions(){
  if(!courses.length){status.textContent="Aucun cours à planifier pour cette année.";return}
  btn.disabled=true;status.textContent="Récupération du calendrier scolaire officiel…";
  try{
-  const response=await fetch("https://fr.ftp.opendatasoft.com/openscol/fr-en-calendrier-scolaire/Zone-C.ics",{cache:"no-store"});
+  const calendarUrl=new URL("https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records");
+  calendarUrl.searchParams.append("refine","zones:Zone C");calendarUrl.searchParams.append("refine","annee_scolaire:"+year);calendarUrl.searchParams.set("limit","100");
+  const response=await fetch(calendarUrl.toString(),{cache:"no-store"});
   if(!response.ok)throw new Error("Le calendrier officiel de la zone C est indisponible (HTTP "+response.status+").");
-  const ics=await response.text(),schoolDays=parseZoneCHolidays(ics);
-  if(!schoolDays.size)throw new Error("Aucune période de vacances ou de pont n'a été reconnue dans le calendrier officiel. Aucune séance n'a été créée.");
+  const calendarData=await response.json(),schoolDays=parseZoneCHolidays(calendarData.results||[]);
+  if(!schoolDays.size)throw new Error("Aucune période de vacances ou de pont n'a été trouvée pour "+year+" dans le calendrier officiel. Aucune séance n'a été créée.");
   const holidays=new Set([...nationalHolidays(startYear),...nationalHolidays(startYear+1)]);
   const existingRows=rows(await grist.docApi.fetchTable("SEANCES_ARTS_PLASTIQUES"));
   const existingKeys=new Set(existingRows.map(s=>{
