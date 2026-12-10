@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://grist.numerique.gouv.fr/grist-plugin-api.js"></script>
+<title>Suivi des élèves · Ateliers d’arts plastiques</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#202938;font:14px/1.45 system-ui}header{background:#fff;padding:16px 20px;border-bottom:1px solid #dfe5ee}main{max-width:1180px;margin:auto;padding:18px}h1{font-size:20px;margin:0}h2{font-size:17px;margin:18px 0 10px}.sub,.muted{color:#667085;font-size:12px}a{color:#3157a4}.back{display:inline-block;margin-top:8px;text-decoration:none}.card,.notice{background:#fff;border:1px solid #dfe5ee;border-radius:9px;padding:14px;margin:10px 0}.notice{color:#667085}.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:#667085;font-weight:650}input,select,button{font:inherit;border:1px solid #dfe5ee;border-radius:7px;padding:9px 11px;background:#fff;color:#202938}input,select{width:100%}button{cursor:pointer;font-weight:650}.primary{background:#3157a4;color:white;border-color:#3157a4}.mail{background:#16835d;color:#fff;border-color:#16835d}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.count{font-size:18px;font-weight:750}.actions{display:flex;gap:8px;flex-wrap:wrap}.table-wrap{overflow:auto;max-height:62vh;border:1px solid #dfe5ee;border-radius:8px;background:#fff}table{border-collapse:separate;border-spacing:0;width:100%;min-width:780px}th{position:sticky;top:0;background:#eef1f6;z-index:2;text-align:left;padding:9px;border-bottom:1px solid #dfe5ee;white-space:nowrap}th.sort{cursor:pointer}th.sort:hover{background:#e2e8f0}td{padding:9px;border-bottom:1px solid #edf0f4;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis}tbody tr{cursor:pointer}tbody tr:hover{background:#f5f8fc}tbody tr.selected{background:#eaf1ff}.sortmark{color:#3157a4;font-size:11px}.rowcheck{text-align:center;width:42px}.empty{text-align:center;color:#667085;padding:24px}.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.modal-card{background:white;border-radius:12px;padding:18px;width:min(850px,100%);max-height:90vh;overflow:auto;box-shadow:0 12px 40px #0003}.modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e9f0;padding-bottom:10px;margin-bottom:12px}.modal-title{font-size:18px;font-weight:750}.close{font-size:22px;border:0;background:transparent;padding:0 8px}.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.detail{background:#f7f9fc;border:1px solid #e5e9f0;border-radius:7px;padding:9px;min-width:0}.detail.full{grid-column:1/-1}.detail label{display:block;color:#667085;font-size:11px;font-weight:700;margin-bottom:3px}.detail div{overflow-wrap:anywhere}.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#edf2fa;font-size:12px}.status{margin-top:8px;color:#667085;font-size:12px}@media(max-width:600px){main{padding:12px}.details{grid-template-columns:1fr}.detail.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><h1>Suivi des élèves <span class="sub">· V1</span></h1><div class="sub">Recherche, coordonnées et assiduité · <span id="conn">Connexion à Grist…</span></div><a class="back" href="index.html">← Accueil</a></header>
+<main>
+<div class="card">
+ <div class="filters">
+  <div class="field"><label for="year">Année scolaire</label><select id="year"></select></div>
+  <div class="field"><label for="search">Recherche par nom et/ou prénom</label><input id="search" type="text" placeholder="Saisir un nom ou un prénom…"></div>
+  <div class="field"><label for="workshop">Ou choisir un atelier</label><select id="workshop"><option value="">Choisir un atelier…</option></select></div>
+  <div class="field"><label for="student">Puis choisir un élève de cet atelier</label><select id="student" disabled><option value="">Choisir d’abord un atelier…</option></select></div>
+ </div>
+ <div class="status" id="msg">Chargement des données…</div>
+</div>
+<div class="toolbar">
+ <div><div class="count" id="count">0 élève</div><div class="muted">Clique sur une ligne pour ouvrir la fiche. Clique sur les en-têtes pour trier.</div></div>
+ <div class="actions"><button class="mail" id="mailSelected">✉ Écrire un mail à la sélection</button><button class="primary" id="mailResults">✉ Écrire un mail à la recherche</button></div>
+</div>
+<div class="table-wrap"><table><thead><tr>
+<th class="rowcheck"><input type="checkbox" id="selectAll" title="Tout sélectionner"></th>
+<th class="sort" data-key="PRENOM">Prénom <span class="sortmark"></span></th>
+<th class="sort" data-key="NOM">Nom <span class="sortmark"></span></th>
+<th class="sort" data-key="ATELIER">Atelier <span class="sortmark"></span></th>
+<th class="sort" data-key="EMAIL_PRINCIPAL">Email <span class="sortmark"></span></th>
+<th>Téléphone</th><th class="sort" data-key="STATUT">Statut <span class="sortmark"></span></th><th class="sort" data-key="ABSENCES">Absences <span class="sortmark"></span></th>
+</tr></thead><tbody id="results"><tr><td colspan="8" class="empty">Chargement…</td></tr></tbody></table></div>
+</main>
+<div class="modal" id="modal"><div class="modal-card" role="dialog" aria-modal="true"><div class="modal-head"><div class="modal-title" id="modalTitle">Fiche élève</div><button class="close" id="closeModal" aria-label="Fermer">×</button></div><div id="modalDetails" class="details"></div><div class="modal-foot"><button id="modalMail" class="mail">✉ Écrire un mail</button><button id="modalClose">Fermer</button></div></div></div>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const TABLES=["INSCRIPTION_ARTS_PLASTIQUES","ATELIERS_ARTS_PLASTIQUES","SEANCES_ARTS_PLASTIQUES","SUIVI_PRESENCE"];
+ let students=[],workshops=[],sessions=[],attendance=[],matches=[],selected=new Set(),sort={key:"NOM",dir:1},opened=null;
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const norm=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+ const rows=x=>Array.isArray(x)?x:(()=>{const k=Object.keys(x||{}).filter(a=>Array.isArray(x[a]));return Array.from({length:Math.max(0,...k.map(a=>x[a].length))},(_,i)=>Object.fromEntries(k.map(a=>[a,x[a][i]])))})();
+ const val=v=>Array.isArray(v)&&v[0]==="L"?v[1]:v;
+ const num=v=>Number(val(v)||0);
+ const currentYear=()=>{const d=new Date(),y=d.getFullYear();return d.getMonth()>=8?y+"-"+(y+1):(y-1)+"-"+y};
+ function dateObj(v){if(v===null||v===undefined||v==="")return null;let d;if(typeof v==="number")d=new Date(v*1000);else d=new Date(v);return Number.isNaN(d.getTime())?null:d}
+ function dateText(v){const d=dateObj(v);return d?d.toLocaleDateString("fr-FR",{timeZone:"Europe/Paris"}):"Non renseignée"}
+ function workshopOf(s){return num(s.RefAtelierAffecte||s.AtelierAffecte)}
+ function workshopName(s){const w=workshops.find(x=>num(x.id)===workshopOf(s));return w?(w.RefAtelier?String(w.RefAtelier)+" — ":"")+(w.Description||"Atelier"):"Atelier non renseigné"}
+ function isPresent(v){return v===true||v===1||v==="1"}
+ function absenceCount(s){
+  const first=dateObj(s.PremierCours),sid=num(s.id),aid=workshopOf(s);
+  const completed=new Map(sessions.filter(x=>String(x.AnneeScolaire)===String(s.AnneeScolaire)&&num(x.RefAtelier||x.Atelier)===aid&&String(x.EtatSeance||"")==="Réalisée").map(x=>[num(x.id),x]));
+  return attendance.filter(p=>{
+   if(String(p.AnneeScolaire)!==String(s.AnneeScolaire)||num(p.NOM)!==sid)return false;
+   const se=completed.get(num(p.Seance));if(!se)return false;
+   const dt=dateObj(se.DateSeance);if(first&&dt&&dt<first)return false;
+   return p.Presence===false||p.Presence===0||p.Presence==="0";
+  }).length;
+ }
+ function emailList(s){const raw=[s.EMAIL_PRINCIPAL,s.EMAILS_SECONDAIRES].filter(Boolean).join(" ");const found=raw.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)||[];return [...new Set(found.map(x=>x.trim()))]}
+ function openMail(records,label){
+  const emails=[...new Set(records.flatMap(emailList))];if(!emails.length){alert("Aucune adresse e-mail exploitable pour "+label+".");return}
+  // Comme dans Widget Recherche : lien mailto. BlueMind doit être configuré
+  // comme gestionnaire des liens mailto dans les préférences du compte.
+  const to=emails.map(x=>encodeURIComponent(x).replace(/%40/gi,"@")).join(",");
+  window.location.href="mailto:"+to;
+ }
+ function sortValue(s,key){if(key==="ATELIER")return workshopName(s);if(key==="ABSENCES")return String(absenceCount(s));return String(s[key]??"")}
+ function sorted(a){return [...a].sort((x,y)=>{const A=sortValue(x,sort.key),B=sortValue(y,sort.key);let c;if(sort.key==="ABSENCES")c=(Number(A)-Number(B));else c=A.localeCompare(B,"fr",{sensitivity:"base",numeric:true});return c*sort.dir})}
+ function populateWorkshops(){const y=$("year").value,old=$("workshop").value;const a=workshops.filter(w=>String(w.AnneeScolaire)===y).sort((x,z)=>String(x.Description||"").localeCompare(String(z.Description||""),"fr"));$("workshop").innerHTML='<option value="">Choisir un atelier…</option>'+a.map(w=>'<option value="'+num(w.id)+'">'+esc((w.RefAtelier?String(w.RefAtelier)+" — ":"")+(w.Description||"Atelier"))+'</option>').join("");if(a.some(w=>String(num(w.id))===old))$("workshop").value=old;populateStudents()}
+ function populateStudents(){const id=num($("workshop").value),y=$("year").value;const a=students.filter(s=>String(s.AnneeScolaire)===y&&workshopOf(s)===id).sort((x,z)=>(String(x.NOM)+" "+String(x.PRENOM)).localeCompare(String(z.NOM)+" "+String(z.PRENOM),"fr"));$("student").disabled=!id;$("student").innerHTML='<option value="">Choisir un élève…</option>'+a.map(s=>'<option value="'+num(s.id)+'">'+esc(s.NOM+" "+s.PRENOM)+'</option>').join("")}
+ function applySearch(){const y=$("year").value,q=norm($("search").value),wid=num($("workshop").value),sid=num($("student").value);
+  let a=students.filter(s=>String(s.AnneeScolaire)===y&&String(s.StatutInscription||"")!=="SUPPRIME");
+  if(q)a=a.filter(s=>norm(s.NOM).includes(q)||norm(s.PRENOM).includes(q)||norm(s.NOM+" "+s.PRENOM).includes(q));
+  if(wid)a=a.filter(s=>workshopOf(s)===wid);
+  if(sid)a=a.filter(s=>num(s.id)===sid);
+  matches=sorted(a);const ids=new Set(matches.map(s=>num(s.id)));selected=new Set([...selected].filter(id=>ids.has(id)));render();
+ }
+ function render(){const body=$("results");body.replaceChildren();$("count").textContent=matches.length+" élève"+(matches.length>1?"s":"")+" trouvé"+(matches.length>1?"s":"");if(!matches.length){body.innerHTML='<tr><td colspan="8" class="empty">'+(students.length?"Aucun résultat. Saisis un nom/prénom ou choisis un atelier.":"Aucun dossier élève pour cette année.")+'</td></tr>';$("selectAll").checked=false;$("selectAll").indeterminate=false;return}
+  for(const s of matches){const tr=document.createElement("tr");if(selected.has(num(s.id)))tr.classList.add("selected");const cb=document.createElement("input");cb.type="checkbox";cb.checked=selected.has(num(s.id));cb.addEventListener("click",e=>e.stopPropagation());cb.addEventListener("change",()=>{if(cb.checked)selected.add(num(s.id));else selected.delete(num(s.id));renderSelection()});const td=document.createElement("td");td.className="rowcheck";td.appendChild(cb);tr.appendChild(td);
+   const vals=[s.PRENOM,s.NOM,workshopName(s),s.EMAIL_PRINCIPAL,s.Telephone_Principal||s.TELEPHONE_PRINCIPAL||s.Telephone_Principal,s.StatutInscription,absenceCount(s)];
+   vals.forEach((v,i)=>{const cell=document.createElement("td");cell.textContent=v===null||v===undefined||v===""?"—":String(v);tr.appendChild(cell)});
+   tr.addEventListener("click",()=>showStudent(s));body.appendChild(tr);
+  }renderSelection();
+ }
+ function renderSelection(){document.querySelectorAll("#results tr").forEach((tr,i)=>{const s=matches[i];if(!s)return;tr.classList.toggle("selected",selected.has(num(s.id)))});const all=matches.length>0&&matches.every(s=>selected.has(num(s.id))),some=matches.some(s=>selected.has(num(s.id)));$("selectAll").checked=all;$("selectAll").indeterminate=some&&!all}
+ function detail(label,value,full=false){return '<div class="detail'+(full?' full':'')+'"><label>'+esc(label)+'</label><div>'+esc(value||"—")+'</div></div>'}
+ function showStudent(s){opened=s;$("modalTitle").textContent=String(s.PRENOM||"")+" "+String(s.NOM||"");const emails=emailList(s);const abs=absenceCount(s);const items=[
+  detail("Nom",s.NOM),detail("Prénom",s.PRENOM),detail("Atelier / groupe",workshopName(s)),detail("Statut",s.StatutInscription),
+  detail("Assiduité — absences depuis le premier cours",abs+" absence(s)"),detail("Premier cours",dateText(s.PremierCours)),
+  detail("Email principal",s.EMAIL_PRINCIPAL),detail("Emails secondaires",s.EMAILS_SECONDAIRES),
+  detail("Téléphone principal",s.Telephone_Principal||s.TELEPHONE_PRINCIPAL),detail("Téléphones secondaires",s.Telephones_Secondaires||s.TELEPHONES_SECONDAIRES),
+  detail("Date de naissance",dateText(s.DateNaissance)),detail("Genre",s.Genre),detail("Ville",s.Ville),detail("Date d’inscription",dateText(s.DateInscription)),
+  detail("Tarif",s.Tarif),detail("Numéro de famille",s.NumeroFamille),detail("Commentaire",s.Commentaire,true)
+ ];$("modalDetails").innerHTML=items.join("");$("modalMail").disabled=!emails.length;$("modalMail").style.opacity=emails.length?1:.5;$("modal").classList.add("open")}
+ function closeModal(){$("modal").classList.remove("open");opened=null}
+ async function load(){ $("msg").textContent="Lecture des tables Grist…";const data=await Promise.all(TABLES.map(t=>grist.docApi.fetchTable(t).then(rows)));[students,workshops,sessions,attendance]=data;const years=[...new Set([...students,...workshops].map(x=>String(x.AnneeScolaire||"")).filter(Boolean))].sort().reverse();const y=years.includes(currentYear())?currentYear():(years[0]||"");$("year").innerHTML=years.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");$("year").value=y;populateWorkshops();applySearch();$("conn").textContent="Connecté à Grist";$("msg").textContent="Données actualisées. Les résultats portent sur l’année scolaire sélectionnée."}
+ $("year").addEventListener("change",()=>{populateWorkshops();$("search").value="";applySearch()});
+ $("search").addEventListener("input",()=>{$("workshop").value="";populateStudents();applySearch()});
+ $("workshop").addEventListener("change",()=>{$("search").value="";populateStudents();applySearch()});
+ $("student").addEventListener("change",applySearch);
+ $("selectAll").addEventListener("change",()=>{matches.forEach(s=>$("selectAll").checked?selected.add(num(s.id)):selected.delete(num(s.id)));render()});
+ $("mailSelected").addEventListener("click",()=>openMail(students.filter(s=>selected.has(num(s.id))),"la sélection"));
+ $("mailResults").addEventListener("click",()=>openMail(matches,"la recherche"));
+ $("closeModal").addEventListener("click",closeModal);$("modalClose").addEventListener("click",closeModal);$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
+ $("modalMail").addEventListener("click",()=>{if(opened)openMail([opened],"cet élève")});
+ document.querySelectorAll("th.sort").forEach(th=>th.addEventListener("click",()=>{const key=th.dataset.key;if(sort.key===key)sort.dir*=-1;else{sort.key=key;sort.dir=1}document.querySelectorAll("th.sort .sortmark").forEach(x=>x.textContent="");th.querySelector(".sortmark").textContent=sort.dir===1?"▲":"▼";matches=sorted(matches);render()}));
+ if(!window.grist){$("msg").textContent="Ouvre cette page depuis le document Grist.";return}grist.ready({requiredAccess:"read table"});load().catch(e=>{$("msg").textContent="Erreur Grist : "+e.message;$("conn").textContent="Connexion impossible"});
+})();
+</script>
+</body></html>
