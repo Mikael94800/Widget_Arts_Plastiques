@@ -9,14 +9,14 @@
 </style>
 </head>
 <body>
-<header><h1>Suivi des élèves <span class="sub">· V2</span></h1><div class="sub">Recherche, coordonnées et assiduité · <span id="conn">Connexion à Grist…</span></div><a class="back" href="index.html">← Accueil</a></header>
+<header><h1>Suivi des élèves <span class="sub">· V3</span></h1><div class="sub">Recherche, coordonnées et assiduité · <span id="conn">Connexion à Grist…</span></div><a class="back" href="index.html">← Accueil</a></header>
 <main>
 <div class="card">
  <div class="filters">
   <div class="field"><label for="year">Année scolaire</label><select id="year"></select></div>
   <div class="field"><label for="search">Recherche par nom et/ou prénom</label><input id="search" type="text" placeholder="Saisir un nom ou un prénom…"></div>
   <div class="field"><label for="workshop">Ou choisir un atelier</label><select id="workshop"><option value="">Choisir un atelier…</option></select></div>
-  <div class="field"><label for="student">Puis choisir un élève de cet atelier</label><select id="student" disabled><option value="">Choisir d’abord un atelier…</option></select></div>
+  <div class="field" style="justify-content:center"><label for="nonInscrits" style="display:flex;align-items:center;gap:9px;cursor:pointer"><input id="nonInscrits" type="checkbox" style="width:auto"> Rechercher parmi les enfants non-inscrits</label><div class="muted">Par défaut, seuls les élèves ayant le statut « Inscrit » sont affichés.</div></div>
  </div>
  <div class="status" id="msg">Chargement des données…</div>
 </div>
@@ -68,18 +68,16 @@
   const to=emails.map(x=>encodeURIComponent(x).replace(/%40/gi,"@")).join(",");
   window.location.href="mailto:"+to;
  }
- function sortValue(s,key){if(key==="ATELIER")return workshopName(s);if(key==="ABSENCES")return String(absenceCount(s));return String(s[key]??"")}
+ function sortValue(s,key){if(key==="ATELIER")return workshopName(s);if(key==="ABSENCES")return String(absenceCount(s));if(key==="STATUT")return String(s.StatutInscription??"");return String(s[key]??"")}
  function sorted(a){return [...a].sort((x,y)=>{const A=sortValue(x,sort.key),B=sortValue(y,sort.key);let c;if(sort.key==="ABSENCES")c=(Number(A)-Number(B));else c=A.localeCompare(B,"fr",{sensitivity:"base",numeric:true});return c*sort.dir})}
- function populateWorkshops(){const y=$("year").value,old=$("workshop").value;const a=workshops.filter(w=>String(w.AnneeScolaire)===y).sort((x,z)=>String(x.Description||"").localeCompare(String(z.Description||""),"fr"));$("workshop").innerHTML='<option value="">Choisir un atelier…</option>'+a.map(w=>'<option value="'+num(w.id)+'">'+esc((w.RefAtelier?String(w.RefAtelier)+" — ":"")+(w.Description||"Atelier"))+'</option>').join("");if(a.some(w=>String(num(w.id))===old))$("workshop").value=old;populateStudents()}
- function populateStudents(){const id=num($("workshop").value),y=$("year").value;const a=students.filter(s=>String(s.AnneeScolaire)===y&&workshopOf(s)===id).sort((x,z)=>(String(x.NOM)+" "+String(x.PRENOM)).localeCompare(String(z.NOM)+" "+String(z.PRENOM),"fr"));$("student").disabled=!id;$("student").innerHTML='<option value="">Choisir un élève…</option>'+a.map(s=>'<option value="'+num(s.id)+'">'+esc(s.NOM+" "+s.PRENOM)+'</option>').join("")}
- function applySearch(){const y=$("year").value,q=norm($("search").value),wid=num($("workshop").value),sid=num($("student").value);
-  let a=students.filter(s=>String(s.AnneeScolaire)===y&&String(s.StatutInscription||"")!=="SUPPRIME");
+ function populateWorkshops(){const y=$("year").value,old=$("workshop").value;const a=workshops.filter(w=>String(w.AnneeScolaire)===y).sort((x,z)=>String(x.Description||"").localeCompare(String(z.Description||""),"fr"));$("workshop").innerHTML='<option value="">Choisir un atelier…</option>'+a.map(w=>'<option value="'+num(w.id)+'">'+esc((w.RefAtelier?String(w.RefAtelier)+" — ":"")+(w.Description||"Atelier"))+'</option>').join("");if(a.some(w=>String(num(w.id))===old))$("workshop").value=old}
+ function applySearch(){const y=$("year").value,q=norm($("search").value),wid=num($("workshop").value),showNonInscrits=$("nonInscrits").checked;
+  let a=students.filter(s=>String(s.AnneeScolaire)===y&&String(s.StatutInscription||"")!=="SUPPRIME"&&(showNonInscrits?norm(s.StatutInscription)!=="inscrit":norm(s.StatutInscription)==="inscrit"));
   if(q)a=a.filter(s=>norm(s.NOM).includes(q)||norm(s.PRENOM).includes(q)||norm(s.NOM+" "+s.PRENOM).includes(q));
   if(wid)a=a.filter(s=>workshopOf(s)===wid);
-  if(sid)a=a.filter(s=>num(s.id)===sid);
   matches=sorted(a);const ids=new Set(matches.map(s=>num(s.id)));selected=new Set([...selected].filter(id=>ids.has(id)));render();
  }
- function render(){const body=$("results");body.replaceChildren();$("count").textContent=matches.length+" élève"+(matches.length>1?"s":"")+" trouvé"+(matches.length>1?"s":"");if(!matches.length){body.innerHTML='<tr><td colspan="8" class="empty">'+(students.length?"Aucun résultat. Saisis un nom/prénom ou choisis un atelier.":"Aucun dossier élève pour cette année.")+'</td></tr>';$("selectAll").checked=false;$("selectAll").indeterminate=false;return}
+ function render(){const body=$("results");body.replaceChildren();$("count").textContent=matches.length+" élève"+(matches.length>1?"s":"")+" trouvé"+(matches.length>1?"s":"");if(!matches.length){body.innerHTML='<tr><td colspan="8" class="empty">'+(students.length?"Aucun résultat pour ces critères de recherche.":"Aucun dossier élève pour cette année.")+'</td></tr>';$("selectAll").checked=false;$("selectAll").indeterminate=false;return}
   for(const s of matches){const tr=document.createElement("tr");if(selected.has(num(s.id)))tr.classList.add("selected");const cb=document.createElement("input");cb.type="checkbox";cb.checked=selected.has(num(s.id));cb.addEventListener("click",e=>e.stopPropagation());cb.addEventListener("change",()=>{if(cb.checked)selected.add(num(s.id));else selected.delete(num(s.id));renderSelection()});const td=document.createElement("td");td.className="rowcheck";td.appendChild(cb);tr.appendChild(td);
    const vals=[s.PRENOM,s.NOM,workshopName(s),s.EMAIL_PRINCIPAL,s.Telephone_Principal||s.TELEPHONE_PRINCIPAL||s.Telephone_Principal,s.StatutInscription,absenceCount(s)];
    vals.forEach((v,i)=>{const cell=document.createElement("td");cell.textContent=v===null||v===undefined||v===""?"—":String(v);tr.appendChild(cell)});
@@ -111,9 +109,9 @@
  function closeModal(){$("modal").classList.remove("open");opened=null}
  async function load(){ $("msg").textContent="Lecture des tables Grist…";const data=await Promise.all(TABLES.map(t=>grist.docApi.fetchTable(t).then(rows)));[students,workshops,sessions,attendance]=data;const years=[...new Set([...students,...workshops].map(x=>String(x.AnneeScolaire||"")).filter(Boolean))].sort().reverse();const y=years.includes(currentYear())?currentYear():(years[0]||"");$("year").innerHTML=years.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");$("year").value=y;populateWorkshops();applySearch();$("conn").textContent="Connecté à Grist";$("msg").textContent="Données actualisées. Les résultats portent sur l’année scolaire sélectionnée."}
  $("year").addEventListener("change",()=>{populateWorkshops();$("search").value="";applySearch()});
- $("search").addEventListener("input",()=>{$("workshop").value="";populateStudents();applySearch()});
- $("workshop").addEventListener("change",()=>{$("search").value="";populateStudents();applySearch()});
- $("student").addEventListener("change",applySearch);
+ $("search").addEventListener("input",applySearch);
+ $("workshop").addEventListener("change",applySearch);
+ $("nonInscrits").addEventListener("change",()=>{selected.clear();applySearch()});
  $("selectAll").addEventListener("change",()=>{matches.forEach(s=>$("selectAll").checked?selected.add(num(s.id)):selected.delete(num(s.id)));render()});
  $("mailSelected").addEventListener("click",()=>openMail(students.filter(s=>selected.has(num(s.id))),"la sélection"));
  $("mailResults").addEventListener("click",()=>openMail(matches,"la recherche"));
