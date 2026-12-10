@@ -145,3 +145,15 @@ Source du calendrier scolaire : https://data.education.gouv.fr/explore/dataset/f
 - Ce bouton utilise les informations réellement enregistrées dans `ATELIERS_ARTS_PLASTIQUES` (année, jour, dates, référence Grist) et génère uniquement les séances de ce nouvel atelier.
 - Le bouton de génération annuelle V14 reste disponible pour planifier l'ensemble des cours de l'année sélectionnée.
 - Les deux modes utilisent la même logique de calendrier officiel zone C et jours fériés, et conservent les séances déjà présentes.
+
+
+## V16 — Import de l'historique des séances et des présences
+
+- Ajout d'un onglet dédié à l'import de l'historique depuis un fichier Excel ou CSV.
+- Les en-têtes de séance sont interprétés comme des lundis de semaine ; le jour réel est calculé à partir du champ `JourAtelier` de l'atelier correspondant.
+- Une table de correspondance permet d'associer les libellés historiques aux ateliers de l'année dans Grist.
+- `1` crée une présence avec `Presence=true` ; `abs` crée une absence explicite avec `Presence=false` ; une cellule vide ne crée aucune ligne.
+- `Férié` crée une séance avec `EtatSeance=Férié`, sans ligne individuelle dans `SUIVI_PRESENCE`.
+- Les séances sont créées une seule fois par année, atelier et date. Une séance déjà marquée `Prévue` peut être requalifiée en `Réalisée` ou `Férié`.
+- Les présences existantes ne sont jamais remplacées ; les doublons, correspondances ambiguës, dates non reconnues et conflits d'état bloquent l'import avant confirmation.
+- Les colonnes de référence de `SUIVI_PRESENCE` sont renseignées avec les identifiants de lignes Grist correspondants (inscription, atelier et séance).
