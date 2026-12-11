@@ -114,9 +114,9 @@ async function prepareContactTransfer(){
   const ym=year.match(/^(\d{4})-(\d{4})$/);if(!ym)throw new Error("Format d'année scolaire inattendu : "+year);
   const annualLabel="Inscrits cours d'arts plastiques "+ym[1].slice(-2)+"-"+ym[2].slice(-2),tagId=ctTagId(tags,annualLabel);
   const unique=new Map();source.forEach(s=>{if(!String(s.NOM||"").trim()||!String(s.PRENOM||"").trim())return;const k=ctStudentKey(s);if(!unique.has(k))unique.set(k,{source:s,sourceRows:1});else unique.get(k).sourceRows++});
-  const items=[];for(const e of unique.values()){const m=ctCandidateMatches(e.source,contacts);items.push({source:e.source,sourceRows:e.sourceRows,matches:m.matches,exact:m.exact,newRecord:ctSourceContact(e.source,refs,tagId||0)})}
+  const items=[];for(const e of unique.values()){const m=ctCandidateMatches(e.source,contacts),newRecord=ctSourceContact(e.source,refs,tagId||0);if(!has(contactMeta,"Code_Postal"))delete newRecord.Code_Postal;items.push({source:e.source,sourceRows:e.sourceRows,matches:m.matches,exact:m.exact,newRecord})}
   const validSource=[...unique.values()].reduce((n,x)=>n+x.sourceRows,0),invalid=source.length-validSource;
-  contactTransferPlan={year,annualLabel,tagId,tagTable:etqName,items,refs,invalid,sourceCount:source.length};
+  contactTransferPlan={year,annualLabel,tagId,tagTable:etqName,items,refs,invalid,sourceCount:source.length,hasPostal:has(contactMeta,"Code_Postal")};
   const newCount=items.filter(x=>!x.matches.length).length,review=items.filter(x=>x.matches.length).length;
   $("contactTransferReport").textContent=source.length+" inscription(s) « Inscrit » · "+items.length+" élève(s) distinct(s) · "+newCount+" création(s) prévue(s) · "+review+" rapprochement(s) à vérifier · "+invalid+" ligne(s) sans nom/prénom ignorée(s). Étiquette : "+annualLabel+(tagId?" (déjà présente).":" (créée à la validation).");
   $("contactTransferReport").classList.remove("hidden");
@@ -144,7 +144,7 @@ async function confirmContactTransfer(){
    if(!item.matches.length){actions.push(["AddRecord","CONTACTS",null,{...item.newRecord,Listes_Diffusion_Direction:["L",tagId]}]);created++;continue}
    if(target){
     const src=item.source,patch={};const set=(col,val)=>{if(val!==undefined&&val!==null&&String(val).trim()!=="")patch[col]=val};
-    set("EMAIL_PRINCIPAL",ctField(src,["EMAIL_PRINCIPAL","Email Principal"]));set("EMAILS_SECONDAIRES",ctField(src,["EMAILS_SECONDAIRES","Emails Secondaires"]));set("Telephone_Principal",ctField(src,["Telephone_Principal","Téléphone_Principal","Téléphone Principal"]));set("Telephones_Secondaires",ctField(src,["Telephones_Secondaires","Téléphones_Secondaires","Téléphones Secondaires"]));set("Ville",ctField(src,["Ville","VILLE"]));set("Code_Postal",ctField(src,["Code_Postal","Code Postal","CP"]));
+    set("EMAIL_PRINCIPAL",ctField(src,["EMAIL_PRINCIPAL","Email Principal"]));set("EMAILS_SECONDAIRES",ctField(src,["EMAILS_SECONDAIRES","Emails Secondaires"]));set("Telephone_Principal",ctField(src,["Telephone_Principal","Téléphone_Principal","Téléphone Principal"]));set("Telephones_Secondaires",ctField(src,["Telephones_Secondaires","Téléphones_Secondaires","Téléphones Secondaires"]));set("Ville",ctField(src,["Ville","VILLE"]));if(p.hasPostal)set("Code_Postal",ctField(src,["Code_Postal","Code Postal","CP"]));
     if(!String(target.Commentaire_Description||"").trim())patch.Commentaire_Description="Coordonnées des parents de l'élève";
     if(!target.STATUT_JURIDIQUE)patch.STATUT_JURIDIQUE=p.refs.statut;if(!target.DOMAINE_D_ACTIVITES)patch.DOMAINE_D_ACTIVITES=p.refs.domaine;if(!target.TYPE_DE_STRUCTURE_CONTACT)patch.TYPE_DE_STRUCTURE_CONTACT=p.refs.typeStruct;if(!String(target.Service||"").trim())patch.Service="Direction";
     const ids=ctMultiIds(target.Listes_Diffusion_Direction);if(!ids.includes(tagId))ids.push(tagId);patch.Listes_Diffusion_Direction=["L",...ids];
