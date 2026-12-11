@@ -116,7 +116,7 @@ function ctCandidateMatches(s,contacts){
   const sameSurname=sn===cn,nearSurname=ctNear(sn,cn,1);
   const nearFirst=ctNear(sp,cp,2);
   if((sameSurname&&nearFirst)||(nearSurname&&nearFirst)){
-   matches.push({contact:c,reason:(sharedEmail?"email":"téléphone")+(sharedEmail&&sharedPhone+" et téléphone"||"")+" partagé(s), identité proche",exact:false});
+   matches.push({contact:c,reason:(sharedEmail&&sharedPhone?"email et téléphone":sharedEmail?"email":"téléphone")+" partagé(s), identité proche",exact:false});
   }
  }
  return {matches,exact:matches.length===1&&matches[0].exact};
