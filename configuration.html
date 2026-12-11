@@ -72,9 +72,12 @@ function ctNorm(v){return String(v??"").normalize("NFD").replace(/[\u0300-\u036f
 function ctEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function ctDateKey(v){
  if(v===null||v===undefined||v==="")return "";
- if(typeof v==="number"&&Number.isFinite(v)){if(v>1000000000)return new Date(v*1000).toISOString().slice(0,10);return new Date(Date.UTC(1899,11,30)+v*86400000).toISOString().slice(0,10)}
- let s=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
- let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=Number(m[3]);if(y<100)y+=y<50?2000:1900;return y+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0")}return "";
+ const asKey=ms=>{if(!Number.isFinite(ms))return "";const d=new Date(ms);if(Number.isNaN(d.getTime()))return "";const y=d.getUTCFullYear();if(y<1900||y>2200)return "";return d.toISOString().slice(0,10)};
+ if(typeof v==="number"&&Number.isFinite(v)){if(v>1000000000)return asKey(v*1000);return asKey(Date.UTC(1899,11,30)+v*86400000)}
+ let s=String(v).trim();if(!s)return "";
+ let iso=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(iso){const y=Number(iso[1]),m=Number(iso[2]),d=Number(iso[3]),t=Date.UTC(y,m-1,d);const x=new Date(t);return x.getUTCFullYear()===y&&x.getUTCMonth()===m-1&&x.getUTCDate()===d&&y>=1900&&y<=2200?x.toISOString().slice(0,10):""}
+ let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=Number(m[3]);if(y<100)y+=y<50?2000:1900;const mm=Number(m[2]),dd=Number(m[1]),t=Date.UTC(y,mm-1,dd),x=new Date(t);return x.getUTCFullYear()===y&&x.getUTCMonth()===mm-1&&x.getUTCDate()===dd&&y>=1900&&y<=2200?x.toISOString().slice(0,10):""}
+ const parsed=Date.parse(s);return Number.isNaN(parsed)?"":asKey(parsed);
 }
 function ctField(r,n){for(const k of n)if(r&&r[k]!==undefined&&r[k]!==null&&r[k]!=="")return r[k];return ""}
 function ctLabel(r,c){let v=r?r[c]:null;if(Array.isArray(v))v=v.find(x=>x!=="L"&&x!=="l");return String(v??"").trim()}
