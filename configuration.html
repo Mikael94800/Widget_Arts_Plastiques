@@ -133,6 +133,7 @@ async function prepareContactTransfer(){
 async function confirmContactTransfer(){
  if(!contactTransferPlan)return;const p=contactTransferPlan,ss=[...$("contactTransferDuplicates").querySelectorAll("select[data-ct-index]")];if(ss.some(s=>!s.value))return ctStatus("Choisis un traitement pour chaque rapprochement avant de valider.");
  const choices={};ss.forEach(s=>choices[Number(s.dataset.ctIndex)]=s.value);const actions=[];let created=0,updated=0,ignored=0;
+ if(!p.items.some((item,i)=>!(item.matches.length&&choices[i]==="ignore"))){ctStatus("Tous les élèves potentiellement doublons ont été ignorés. Aucun contact ni étiquette n’a été créé.");return}
  try{
   $("confirmContactTransfer").disabled=true;$("prepareContactTransfer").disabled=true;ctStatus("Validation en cours…");
   let tagId=p.tagId;if(!tagId){await grist.docApi.applyUserActions([["AddRecord",p.tagTable,null,{Listes_Diffusion_Direction:p.annualLabel}]]);tagId=ctTagId(rows(await grist.docApi.fetchTable(p.tagTable)),p.annualLabel);if(!tagId)throw new Error("L'étiquette annuelle n'a pas pu être créée ou retrouvée dans ETIQUETTES.")}
