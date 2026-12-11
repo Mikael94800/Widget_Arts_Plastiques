@@ -82,12 +82,44 @@ function ctFindRef(tags,col,label){const a=tags.filter(r=>ctNorm(ctLabel(r,col))
 function ctMultiIds(v){if(!Array.isArray(v))return v===null||v===undefined||v===""?[]:[Number(v)].filter(Number.isFinite);return v.filter(x=>x!=="L"&&x!=="l").map(Number).filter(Number.isFinite)}
 function ctTagId(tags,label){const a=tags.filter(r=>{const v=r.Listes_Diffusion_Direction;return Array.isArray(v)?v.some(x=>ctNorm(x)===ctNorm(label)):ctNorm(v)===ctNorm(label)});if(a.length>1)throw new Error("L’étiquette annuelle existe plusieurs fois dans ETIQUETTES.");return a.length?Number(a[0].id):null}
 function ctStudentKey(s){return ctNorm(s.NOM)+"|"+ctNorm(s.PRENOM)+"|"+ctDateKey(s.DateNaissance)}
+function ctCoordValues(r,names,kind){
+ const raw=names.map(k=>r&&r[k]).filter(v=>v!==undefined&&v!==null&&v!=="").join(" ; ");
+ return [...new Set(raw.split(/[;,/\\n]+/).map(v=>{
+  let x=String(v).trim().toLowerCase();
+  if(kind==="email")return x.replace(/\\s+/g,"");
+  let d=x.replace(/\\D/g,"");if(!d)return "";
+  if(d.startsWith("0033"))d="0"+d.slice(4);else if(d.startsWith("33")&&d.length>=11)d="0"+d.slice(2);
+  return d;
+ }).filter(Boolean))];
+}
+function ctNear(a,b,max){
+ a=ctNorm(a).replace(/[^a-z0-9]/g,"");b=ctNorm(b).replace(/[^a-z0-9]/g,"");
+ if(!a||!b)return false;if(a===b)return true;if(Math.abs(a.length-b.length)>max)return false;
+ let prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}
+ return prev[b.length]<=max;
+}
 function ctCandidateMatches(s,contacts){
- const name=ctNorm(s.NOM)+"|"+ctNorm(s.PRENOM),same=contacts.filter(c=>ctNorm(c.NOM)+"|"+ctNorm(c.PRENOM)===name);
- if(!same.length)return {matches:[],exact:false};
- const dob=ctDateKey(s.DateNaissance);
- if(dob){const exact=same.filter(c=>ctDateKey(c.DateNaissance)===dob);if(exact.length)return {matches:exact,exact:true};const noDate=same.filter(c=>!ctDateKey(c.DateNaissance));return noDate.length?{matches:noDate,exact:false}:{matches:[],exact:false}}
- return {matches:same,exact:false};
+ const dob=ctDateKey(s.DateNaissance),sn=ctNorm(s.NOM),sp=ctNorm(s.PRENOM);
+ const se=ctCoordValues(s,["EMAIL_PRINCIPAL","Email Principal","EMAILS_SECONDAIRES","Emails Secondaires"],"email");
+ const st=ctCoordValues(s,["Telephone_Principal","Téléphone_Principal","Téléphone Principal","Telephones_Secondaires","Téléphones_Secondaires","Téléphones Secondaires"],"phone");
+ const matches=[];
+ for(const c of contacts){
+  const cn=ctNorm(c.NOM),cp=ctNorm(c.PRENOM),cd=ctDateKey(c.DateNaissance);
+  if(dob&&cd&&dob!==cd)continue;
+  const exactName=sn===cn&&sp===cp;
+  if(exactName){matches.push({contact:c,reason:dob&&cd?"Identité et date de naissance identiques":"Nom et prénom identiques",exact:!!(dob&&cd)});continue}
+  const ce=ctCoordValues(c,["EMAIL_PRINCIPAL","EMAILS_SECONDAIRES"],"email");
+  const ct=ctCoordValues(c,["Telephone_Principal","Telephones_Secondaires"],"phone");
+  const sharedEmail=se.some(v=>ce.includes(v)),sharedPhone=st.some(v=>ct.includes(v));
+  if(!sharedEmail&&!sharedPhone)continue;
+  const sameSurname=sn===cn,nearSurname=ctNear(sn,cn,1);
+  const nearFirst=ctNear(sp,cp,2);
+  if((sameSurname&&nearFirst)||(nearSurname&&nearFirst)){
+   matches.push({contact:c,reason:(sharedEmail?"email":"téléphone")+(sharedEmail&&sharedPhone+" et téléphone"||"")+" partagé(s), identité proche",exact:false});
+  }
+ }
+ return {matches,exact:matches.length===1&&matches[0].exact};
 }
 function ctSummary(c){return "ID "+c.id+" · "+[c.NOM,c.PRENOM].filter(Boolean).join(" ")+" · "+(c.EMAIL_PRINCIPAL||"sans email")+" · "+(c.Ville||"ville inconnue")}
 function ctSourceContact(s,refs,tagId){
@@ -114,7 +146,7 @@ async function prepareContactTransfer(){
   const ym=year.match(/^(\d{4})-(\d{4})$/);if(!ym)throw new Error("Format d'année scolaire inattendu : "+year);
   const annualLabel="Inscrits cours d'arts plastiques "+ym[1].slice(-2)+"-"+ym[2].slice(-2),tagId=ctTagId(tags,annualLabel);
   const unique=new Map();source.forEach(s=>{if(!String(s.NOM||"").trim()||!String(s.PRENOM||"").trim())return;const k=ctStudentKey(s);if(!unique.has(k))unique.set(k,{source:s,sourceRows:1});else unique.get(k).sourceRows++});
-  const items=[];for(const e of unique.values()){const m=ctCandidateMatches(e.source,contacts),newRecord=ctSourceContact(e.source,refs,tagId||0);if(!has(contactMeta,"Code_Postal"))delete newRecord.Code_Postal;items.push({source:e.source,sourceRows:e.sourceRows,matches:m.matches,exact:m.exact,newRecord})}
+  const items=[];for(const e of unique.values()){const m=ctCandidateMatches(e.source,contacts),newRecord=ctSourceContact(e.source,refs,tagId||0);if(!has(contactMeta,"Code_Postal"))delete newRecord.Code_Postal;items.push({source:e.source,sourceRows:e.sourceRows,matches:m.matches.map(x=>x.contact),matchDetails:m.matches,exact:m.exact,newRecord})}
   const validSource=[...unique.values()].reduce((n,x)=>n+x.sourceRows,0),invalid=source.length-validSource;
   contactTransferPlan={year,annualLabel,tagId,tagTable:etqName,items,refs,invalid,sourceCount:source.length,hasPostal:has(contactMeta,"Code_Postal")};
   const newCount=items.filter(x=>!x.matches.length).length,review=items.filter(x=>x.matches.length).length;
@@ -123,7 +155,7 @@ async function prepareContactTransfer(){
   $("contactTransferPreview").innerHTML="<table><tr><th>Élève</th><th>Date de naissance</th><th>Email parent</th><th>Téléphone parent</th><th>Ville</th><th>Traitement</th></tr>"+items.map(x=>"<tr><td>"+ctEsc(x.source.NOM)+" "+ctEsc(x.source.PRENOM)+"</td><td>"+ctEsc(ctDateKey(x.source.DateNaissance)||"—")+"</td><td>"+ctEsc(x.source.EMAIL_PRINCIPAL||"—")+"</td><td>"+ctEsc(x.source.Telephone_Principal||"—")+"</td><td>"+ctEsc(x.source.Ville||"—")+"</td><td>"+(x.matches.length?"À vérifier":"Nouvelle fiche")+"</td></tr>").join("")+"</table>";$("contactTransferPreview").classList.remove("hidden");
   const dup=items.map((x,i)=>({x,i})).filter(v=>v.x.matches.length);
   if(dup.length){
-   $("contactTransferDuplicates").innerHTML="<h3>Vérification des rapprochements</h3><p class='muted'>Les emails et téléphones des parents ne sont jamais utilisés pour identifier un doublon. Le rapprochement repose sur le nom, le prénom et, lorsque les deux fiches le permettent, la date de naissance. Choisis explicitement le traitement de chaque cas.</p>"+dup.map(({x,i})=>{const opts=x.matches.map(c=>"<option value='update:"+ctEsc(c.id)+"'>Mettre à jour — "+ctEsc(ctSummary(c))+"</option>").join("");const chosen=x.exact&&x.matches.length===1?"update:"+x.matches[0].id:"";return "<div class='card'><b>"+ctEsc(x.source.NOM+" "+x.source.PRENOM)+"</b><div class='muted'>Naissance : "+ctEsc(ctDateKey(x.source.DateNaissance)||"non renseignée")+" · "+(x.exact?"Date identique":"Correspondance à confirmer")+" · "+x.matches.length+" fiche(s) possible(s)</div><div class='field'><label>Traitement</label><select data-ct-index='"+i+"'><option value=''>Choisir une action…</option>"+opts+"<option value='create'>Créer une nouvelle fiche</option><option value='ignore'>Ignorer cet élève</option></select></div></div>"}).join("");
+   $("contactTransferDuplicates").innerHTML="<h3>Vérification des rapprochements</h3><p class='muted'>Les emails et téléphones des parents servent uniquement à repérer des pistes, jamais à fusionner automatiquement. Une date de naissance contradictoire exclut le rapprochement. Si plusieurs enfants partagent les coordonnées, vérifie les noms et dates avant de choisir. Chaque action reste explicite.</p>"+dup.map(({x,i})=>{const opts=x.matches.map((c,j)=>"<option value='update:"+ctEsc(c.id)+"'>"+ctEsc((x.matchDetails[j]?.reason||"Correspondance à vérifier")+" — "+ctSummary(c))+"</option>").join("");return "<div class='card'><b>"+ctEsc(x.source.NOM+" "+x.source.PRENOM)+"</b><div class='muted'>Naissance : "+ctEsc(ctDateKey(x.source.DateNaissance)||"non renseignée")+" · "+x.matches.length+" fiche(s) possible(s)</div><div class='field'><label>Traitement</label><select data-ct-index='"+i+"'><option value=''>Choisir une action…</option>"+opts+"<option value='create'>Créer une nouvelle fiche</option><option value='ignore'>Ignorer cet élève</option></select></div></div>"}).join("");
    $("contactTransferDuplicates").classList.remove("hidden");$("contactTransferDuplicates").querySelectorAll("select[data-ct-index]").forEach(s=>s.addEventListener("change",ctUpdateConfirm));
   }else{$("contactTransferDuplicates").innerHTML="<p>Aucun rapprochement potentiel détecté. Toutes les fiches listées ci-dessus seront créées à la validation.</p>";$("contactTransferDuplicates").classList.remove("hidden")}
   $("confirmContactTransfer").disabled=dup.length>0;ctStatus("Analyse terminée. Aucune modification n'a encore été effectuée dans Grist.");
